@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8e0e19">
+<title>ורשה 2026</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#fbf6ec; --card:#fffdf8; --ink:#2a1f1a; --muted:#6f625a; --line:#ecdcc0;
+  --navy:#0f3d2e; --red:#b3121f; --gold:#c9a227; --green:#1f6b45; --soft:#fff6e3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);
+  line-height:1.5;padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(135deg,#8e0e19,var(--red) 55%,#7a0b14);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 22px;position:sticky;top:0;z-index:5;
+  box-shadow:0 2px 10px rgba(80,0,0,.25)}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
+  background:radial-gradient(circle at 10px 3px,#ffd75e 3px,transparent 4px) 0 0/40px 10px,
+             radial-gradient(circle at 30px 3px,#7ee08a 3px,transparent 4px) 0 0/40px 10px;animation:blink 2s steps(2) infinite}
+@keyframes blink{50%{filter:hue-rotate(160deg) brightness(1.2)}}
+header h1{font-family:Georgia,"Times New Roman",serif}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:4}
+body{background:#0d3a2b radial-gradient(circle at 50% -10%,#1d6b4c 0,#0d3a2b 55%,#082519 100%) fixed}
+h2{color:#ffd75e !important}
+#dayHead .muted,#p-places > p.muted{color:#cfe3d6}
+.ev:before{border-color:#0d3a2b}
+.card{box-shadow:0 1px 3px rgba(120,80,20,.08)}
+h2{color:var(--red);font-family:Georgia,"Times New Roman",serif}
+h2:before{content:"✦ ";color:var(--gold)}
+header h1{margin:0;font-size:20px;letter-spacing:.3px}
+header .sub{font-size:13px;opacity:.75}
+main{padding:14px;max-width:640px;margin:0 auto}
+section.page{display:none}
+section.page.active{display:block}
+h2{font-size:18px;margin:18px 4px 10px}
+h3{font-size:16px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,#0b2e22,var(--navy) 60%,#14523b);color:#fff;border:2px solid var(--gold);text-align:center;padding:22px 16px;position:relative;overflow:hidden}
+.hero:before{content:"🎄";position:absolute;font-size:90px;opacity:.15;left:-10px;bottom:-20px}
+.hero:after{content:"🎁";position:absolute;font-size:60px;opacity:.15;right:-6px;top:-10px}
+.hero .big{color:#ffe08a}
+.hero .big{font-size:44px;font-weight:700;line-height:1.1}
+.hero .lbl{opacity:.8;font-size:14px}
+.next{border-right:4px solid var(--red)}
+.muted{color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin-left:4px;margin-top:4px}
+.tag.red{background:#fdecec;border-color:#f5c2c4;color:var(--red)}
+.tag.green{background:#e9f4ee;border-color:#bfdccb;color:var(--green)}
+.warn{background:#fff7e6;border:1px solid #f1d38a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;text-decoration:none;border:none;border-radius:10px;
+  padding:9px 14px;font-size:14px;font-weight:600;margin-top:8px;cursor:pointer;font-family:inherit}
+.btn.light{background:var(--soft);color:var(--navy);border:1px solid var(--line)}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.days button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.days button.on{background:var(--red);box-shadow:0 0 0 2px var(--gold) inset;color:#fff;border-color:var(--red)}
+.tl{position:relative;padding-right:18px}
+.tl:before{content:"";position:absolute;right:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ev{position:relative;margin-bottom:12px}
+.evedit{position:absolute;top:8px;left:8px;border:0;background:#0000000d;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#evDlg{border:0;border-radius:16px;padding:16px;width:min(92vw,420px);direction:rtl;background:var(--card,#fff);color:var(--ink,#222)}
+#evDlg::backdrop{background:#0008}
+#evDlg h3{margin:0 0 8px}
+.fld{display:block;margin:8px 0;font-size:14px}
+.fld input,.fld select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid #ccc;border-radius:10px;font:inherit;background:#fff;color:#222}
+.dlg-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.red{background:#b3121f;color:#fff}
+#evDlg.builtin .only-mine{display:none}
+#evDlg:not(.builtin) #fReset{display:none}
+#evDlg.new #fDel{display:none}
+.ev:before{content:"";position:absolute;right:-19px;top:16px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6 0 2px,var(--gold) 3px);border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 0 6px var(--gold)}
+.tl:before{background:repeating-linear-gradient(var(--green) 0 6px,var(--line) 6px 10px)}
+.ev.fixed:before{background:radial-gradient(circle at 35% 35%,#fff6 0 2px,var(--red) 3px);box-shadow:0 0 0 1px var(--line),0 0 6px var(--red)}
+.time{font-weight:700;color:var(--navy);font-size:14px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);width:38%}
+tr:last-child td{border-bottom:none}
+input[type=number],input[type=text]{width:100%;font-size:20px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;background:#fff;color:var(--ink)}
+.conv{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.conv label{font-size:13px;color:var(--muted)}
+.swap{font-size:22px;text-align:center;padding-top:18px}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ph:last-child{border-bottom:none}
+.ph .txt{flex:1;min-width:0;cursor:pointer}
+.ph .pl{font-weight:700;font-size:17px;direction:ltr;text-align:right;color:var(--navy)}
+.ph .tr{font-size:15px}
+.ph .he{color:var(--muted);font-size:13px}
+.say{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(179,18,31,.3)}
+.say.slow{background:var(--soft);color:var(--navy);border:1px solid var(--line);box-shadow:none;width:40px;height:40px;font-size:17px}
+.say.playing{animation:pulse .8s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#show{position:fixed;inset:0;background:#fffdf8;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#show.on{display:flex}
+#show .big{font-size:40px;font-weight:800;direction:ltr;color:var(--navy);line-height:1.25}
+#show .he{font-size:18px;color:var(--muted);margin-top:16px}
+textarea{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;min-height:70px;background:#fff;color:var(--ink)}
+.exp-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.exp-row:last-child{border-bottom:none}
+.exp-row .ic{font-size:22px}
+.exp-row .mid{flex:1;min-width:0}
+.exp-row .amt{font-weight:700;text-align:left;direction:ltr;white-space:nowrap}
+.exp-row .del{border:none;background:none;font-size:18px;color:var(--muted);cursor:pointer;padding:4px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cats button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 10px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.cats button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:none;background:#fff;padding:8px 12px;font-family:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--navy);color:#fff}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar div{height:100%;background:var(--red)}
+.totbig{font-size:32px;font-weight:800;color:var(--navy);direction:ltr;text-align:right}
+select{font-size:15px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;color:var(--ink)}
+#mapWrap{position:relative;height:calc(100dvh - 190px);min-height:380px;border-radius:16px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#map{position:absolute;inset:0;background:#dfe6e9}
+.mapchips{position:absolute;top:8px;left:8px;right:8px;z-index:500;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.mapchips button{flex:0 0 auto;border:none;border-radius:99px;padding:7px 11px;font-family:inherit;font-size:13px;background:rgba(255,253,248,.95);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+.mapchips button.on{background:var(--red);color:#fff}
+.mapbtns{position:absolute;bottom:44px;left:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mapbtns button{width:44px;height:44px;border-radius:50%;border:none;background:#fffdf8;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer}
+.legend{position:absolute;bottom:44px;right:10px;z-index:500;background:rgba(255,253,248,.95);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:1.7}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+.pin span{transform:rotate(45deg);font-size:16px;line-height:1}
+.pin.booked{border-color:#ffd75e;box-shadow:0 0 0 3px rgba(255,215,94,.6),0 2px 6px rgba(0,0,0,.4)}
+.pin.big{width:44px;height:44px}.pin.big span{font-size:22px}
+.leaflet-popup-content{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;direction:rtl;text-align:right;margin:12px 14px;min-width:200px}
+.leaflet-popup-content h3{margin:0 0 2px;font-size:16px}
+.leaflet-popup-content p{margin:6px 0;font-size:13px;color:var(--muted)}
+.leaflet-popup-content .btn{color:#fff;font-size:13px;padding:7px 12px}
+.leaflet-container a.btn{color:#fff}
+.st-tip{font-size:12px;font-weight:700}
+.pl-lbl{background:rgba(255,253,248,.92);border:1px solid var(--line);border-radius:8px;padding:1px 6px;font-size:11px;font-weight:700;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pl-lbl:before{display:none}
+#map.hide-lbl .pl-lbl{display:none}
+#map .leaflet-top.leaflet-right{top:50px}
+.chk label{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.chk label:last-child{border-bottom:none}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+.chk input:checked + span{text-decoration:line-through;color:var(--muted)}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog div{height:100%;background:var(--green);width:0;transition:width .3s}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;background:none;border:none;font-family:inherit;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0}
+nav button .i{font-size:22px;line-height:1}
+nav button.on{color:var(--red);font-weight:700}
+nav{border-top:3px solid var(--gold)}
+.tile{box-shadow:0 1px 3px rgba(120,80,20,.08)}
+.tip{display:flex;gap:10px;align-items:flex-start}
+.tip .i{font-size:24px;line-height:1.2}
+.tip p{margin:2px 0 0;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){header:after{animation:none}#snow{display:none}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;cursor:pointer;font-size:14px;font-family:inherit;color:var(--ink)}
+.tile .i{font-size:28px;display:block;margin-bottom:4px}
+.small{font-size:12px}
+a{color:var(--navy)}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+  <h1 id="hdr">🎄 ורשה · חג מולד 2026 ⭐</h1>
+  <div class="sub" id="hsub">אבא ובת · 24–28 בדצמבר</div>
+</header>
+
+<main>
+<!-- ===== HOME ===== -->
+<section class="page active" id="p-home">
+  <div class="card hero">
+    <div class="lbl" id="cd-lbl">עד ההמראה</div>
+    <div class="big" id="cd">—</div>
+    <div class="lbl" id="cd-sub"></div>
+  </div>
+  <div class="card next" id="nextCard"></div>
+
+  <div class="grid2">
+    <button class="tile" data-go="more" data-sub="convert"><span class="i">💱</span>מחשבון זלוטי</button>
+    <button class="tile" data-go="more" data-sub="phrases"><span class="i">🗣️</span>לדבר פולנית 🔊</button>
+    <button class="tile" data-go="more" data-sub="transport"><span class="i">🚕</span>איך מגיעים</button>
+    <button class="tile" data-go="more" data-sub="sos"><span class="i">🆘</span>חירום</button>
+    <button class="tile" data-go="more" data-sub="exp" style="grid-column:1/-1"><span class="i">💰</span>מעקב הוצאות · <b id="homeSpent">0 ₪</b></button>
+    <button class="tile" data-go="places" data-cat="night"><span class="i">🍸</span>חיי לילה</button>
+    <button class="tile" data-go="more" data-sub="tips"><span class="i">💡</span>טיפים</button>
+  </div>
+
+  <h2>כדאי לדעת</h2>
+  <div class="warn">🛍️ <b>חנויות וקניונים סגורים בכל ימי הטיול.</b> ב-24.12 (ערב חג המולד), ב-25 וב-26.12 (חג) וב-27.12 (יום ראשון) חלים איסורי מסחר. פתוחים רק פיצוציות כמו Żabka, בתי מרקחת ותחנות דלק. לקניות יש את הדיוטי פרי בשדה.</div>
+  <div class="warn">🌙 <b>מחשיך מוקדם:</b> השקיעה בסביבות 15:30, אז כדאי לטייל בחוץ בבוקר ובצהריים. טמפרטורה: בערך 0° עד ‎-5°.</div>
+  <div class="warn">🍽️ <b>בחגים הרבה מסעדות סגורות או מלאות.</b> ב-25, 26 ו-27.12 כבר יש לכם הזמנות. נשאר רק ערב הנחיתה (24.12): לשאול במלון.</div>
+</section>
+
+<!-- ===== SCHEDULE ===== -->
+<section class="page" id="p-plan">
+  <div class="days" id="dayTabs"></div>
+  <div id="dayHead"></div>
+  <div class="tl" id="dayBody"></div>
+  <div id="dayHidden"></div>
+  <div class="plan-actions">
+    <button class="btn" id="addEv">➕ הוספה ללו״ז</button>
+    <button class="btn light" id="syncSend">📤 שליחת השינויים לטלפון השני</button>
+  </div>
+  <p class="muted small" style="margin:6px 4px 0">כל שינוי נשמר בטלפון הזה. כדי שגם בטלפון השני יראו אותו, לוחצים על "שליחת השינויים", שולחים בוואטסאפ, ובטלפון השני פותחים את הקישור.</p>
+</section>
+
+<dialog id="evDlg">
+  <form method="dialog" id="evForm">
+    <h3 id="evDlgTitle">הוספה ללו״ז</h3>
+    <div id="evOrig" class="muted small"></div>
+    <label class="fld only-mine">יום<select id="fDate"></select></label>
+    <label class="fld">שעה<input type="time" id="fTime"></label>
+    <label class="fld only-mine">סוג<select id="fIcon">
+      <option>📌</option><option>🍽️</option><option>☕</option><option>🍸</option><option>🧘</option><option>🛍️</option><option>🏛️</option><option>🎄</option><option>🚕</option><option>💦</option><option>🎉</option>
+    </select></label>
+    <label class="fld only-mine">מה עושים<input id="fTitle" maxlength="80" placeholder="למשל: שיעור פילאטיס"></label>
+    <label class="fld only-mine">איפה (לא חובה)<input id="fPlace" maxlength="80" placeholder="שם המקום או כתובת"></label>
+    <label class="fld only-mine">הערה (לא חובה)<input id="fNote" maxlength="200"></label>
+    <div class="dlg-btns">
+      <button class="btn" value="save" id="fSave">שמירה</button>
+      <button class="btn light" value="cancel" formnovalidate>ביטול</button>
+      <button class="btn red" value="del" id="fDel" formnovalidate>🗑️ מחיקה מהלו״ז</button>
+      <button class="btn light" value="reset" id="fReset" formnovalidate>↩️ לשעה המקורית</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== PLACES ===== -->
+<section class="page" id="p-places">
+  <div class="filters" id="filters"></div>
+  <div id="placeList"></div>
+  <p class="muted small" style="color:#cfe3d6">שעות הפתיחה בחגים משתנות משנה לשנה. כדאי לבדוק בגוגל מפות לפני שיוצאים. בברים ובמועדונים כדאי לבדוק גם באינסטגרם שלהם אם יש אירוע בערב.</p>
+</section>
+
+<!-- ===== MAP ===== -->
+<section class="page" id="p-map">
+  <div id="mapWrap">
+    <div id="map"></div>
+    <div class="mapchips" id="mapChips"></div>
+    <div class="mapbtns">
+      <button id="mLocate" aria-label="המיקום שלי">📍</button>
+      <button id="mHotel" aria-label="למלון">🏨</button>
+      <button id="mTheme" aria-label="סגנון מפה">🗺️</button>
+    </div>
+    <div id="mStyleName" style="position:absolute;top:54px;left:10px;z-index:500;background:var(--navy);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.3)">🗺️ מפה מפורטת</div>
+    <div class="legend" id="mLegend">
+      <div><i style="background:#0072bc"></i>מטרו M1</div>
+      <div><i style="background:#e30613"></i>מטרו M2</div>
+      <div><i style="background:repeating-linear-gradient(90deg,#f39200 0 6px,transparent 6px 9px)"></i>רכבת S2/S3 לשדה</div>
+    </div>
+  </div>
+  <p class="muted small" style="color:#cfe3d6;margin:8px 4px">לוחצים על סיכה כדי לראות פרטים ולנווט. ✦ מסגרת זהב = הזמנה שלכם. קווי המטרו והרכבת מוצגים בקירוב. המפה צריכה אינטרנט.</p>
+</section>
+
+<!-- ===== BOOKINGS ===== -->
+<section class="page" id="p-book">
+  <div hidden>
+  <h2>🔗 הזמנות משותפות</h2>
+  <div class="card" id="shPinCard" hidden>
+    <h3>🔐 קוד הטיול</h3>
+    <p class="muted small" style="margin:4px 0 8px">כדי ששניכם תראו את אותן הזמנות, מקלידים פעם אחת את קוד הטיול (קיבלתם אותו בנפרד). אחרי זה כל הזמנה שאחד מכם מוסיף מופיעה גם אצל השני.</p>
+    <input type="text" id="shPinIn" placeholder="קוד הטיול" autocomplete="off" dir="ltr">
+    <button class="btn" id="shPinSave">שמירה</button>
+    <div class="muted small" id="shPinErr" style="color:var(--red);margin-top:6px"></div>
+  </div>
+  <div id="shMain" hidden>
+    <div class="muted small" style="color:#cfe3d6;margin:0 4px 8px;display:flex;justify-content:space-between;align-items:center">
+      <span id="shStatus">טוען…</span><button class="btn light" id="shRefresh" style="margin:0;padding:5px 10px">🔄 רענון</button>
+    </div>
+    <div id="shList"></div>
+    <div class="card">
+      <h3>➕ הוספת הזמנה</h3>
+      <input type="text" id="shTitle" placeholder="מה? למשל: שיעור פילאטיס" style="font-size:16px;margin-top:6px">
+      <div class="cats" id="shIcons"></div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <select id="shDate" style="flex:1"></select>
+        <input type="time" id="shTime" style="flex:1;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;font-family:inherit">
+      </div>
+      <input type="text" id="shPlace" placeholder="איפה? שם או כתובת (לניווט)" style="font-size:15px;margin-top:8px">
+      <input type="text" id="shNote" placeholder="הערה: מספר אישור, מה להביא…" style="font-size:15px;margin-top:8px">
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <span class="muted small">מי הוסיף?</span>
+        <div class="seg" id="shBy"><button data-w="אבא">אבא</button><button data-w="בת">בת</button></div>
+      </div>
+      <button class="btn" id="shAdd" style="width:100%;justify-content:center;font-size:16px;padding:12px">שמירה ושיתוף</button>
+      <div class="muted small" id="shErr" style="color:var(--red);margin-top:6px"></div>
+    </div>
+    <button class="btn light" id="shShareLink">📤 שליחת קישור עם הקוד לשותף/ה לטיול</button>
+  </div>
+  </div>
+
+  <h2>✈️ טיסות</h2>
+  <div class="card">
+    <h3>הלוך · LY5405</h3>
+    <table>
+      <tr><td>תאריך</td><td>יום ה׳ 24.12.2026</td></tr>
+      <tr><td>יציאה</td><td>17:30 · נתב״ג טרמינל 3</td></tr>
+      <tr><td>נחיתה</td><td>20:35 · ורשה שופן (WAW)</td></tr>
+      <tr><td>מפעילה</td><td>KlasJet מטעם סאנדור</td></tr>
+      <tr><td>משך</td><td>4:05 שעות</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>חזור · LY5402</h3>
+    <table>
+      <tr><td>תאריך</td><td>יום ב׳ 28.12.2026</td></tr>
+      <tr><td>יציאה</td><td>10:10 · ורשה שופן (WAW)</td></tr>
+      <tr><td>נחיתה</td><td>14:55 · נתב״ג טרמינל 3</td></tr>
+      <tr><td>מפעילה</td><td>אל על מטעם סאנדור</td></tr>
+      <tr><td>משך</td><td>3:45 שעות</td></tr>
+    </table>
+  </div>
+  <div class="warn">🧳 <b>כרטיס Economy Lite:</b> אין מזוודה רשומה כלולה (0PC), רק כבודת יד. סוללות ליתיום ופאוור-בנק רק בתיק שעולה למטוס. נוזלים עד 100 מ״ל.</div>
+
+  <h2>🏨 מלון</h2>
+  <div class="card">
+    <h3>Warsaw Presidential Hotel ★★★★★</h3>
+    <table>
+      <tr><td>כתובת</td><td>Al. Jerozolimskie 65/79</td></tr>
+      <tr><td>צ׳ק-אין</td><td>יום ה׳ 24.12 · 16:00–23:30</td></tr>
+      <tr><td>צ׳ק-אאוט</td><td>יום ב׳ 28.12 · 07:00–12:00</td></tr>
+      <tr><td>הזמנה</td><td>2 מבוגרים · 4 לילות · חדר אחד</td></tr>
+    </table>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Warsaw+Presidential+Hotel+Al.+Jerozolimskie+65%2F79" target="_blank" rel="noopener">📍 נווט למלון</a>
+  </div>
+  <div class="card">
+    <h3>🚕 להראות לנהג המונית</h3>
+    <p style="direction:ltr;text-align:left;font-size:20px;font-weight:700;margin:6px 0">Warsaw Presidential Hotel<br>Aleje Jerozolimskie 65/79</p>
+  </div>
+
+  <h2>🍽️ מסעדות</h2>
+  <div class="card">
+    <h3>🥃 Whiskey in the Jar</h3>
+    <table>
+      <tr><td>מתי</td><td>יום ו׳ 25.12 · 19:30</td></tr>
+      <tr><td>סגנון</td><td>בורגרים וסטייקים · קוקטיילים · מוזיקה חיה</td></tr>
+    </table>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Whiskey+in+the+Jar+Warszawa" target="_blank" rel="noopener">📍 נווט</a>
+  </div>
+  <div class="card">
+    <h3>🐘 Der Elefant</h3>
+    <table>
+      <tr><td>מתי</td><td>יום ש׳ 26.12 · 19:30</td></tr>
+      <tr><td>איפה</td><td>ליד הגן הסקסוני (Ogród Saski)</td></tr>
+      <tr><td>מרחק</td><td>כ-12 דקות ב-Bolt · כ-26 דקות הליכה</td></tr>
+    </table>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Der+Elefant+Warszawa" target="_blank" rel="noopener">📍 נווט</a>
+  </div>
+  <div class="card">
+    <h3>Beef and Pepper Steak House</h3>
+    <table>
+      <tr><td>מתי</td><td>יום א׳ 27.12 · 19:30</td></tr>
+      <tr><td>סועדים</td><td>2 · אולם פנימי</td></tr>
+      <tr><td>כתובת</td><td>Nowogrodzka 47A</td></tr>
+      <tr><td>מרחק</td><td>כ-5 דקות הליכה מהמלון</td></tr>
+    </table>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Beef+and+Pepper+Steak+House+Nowogrodzka+47A+Warszawa" target="_blank" rel="noopener">📍 נווט</a>
+  </div>
+
+  <h2>🔐 קודי הזמנה (נשמרים רק בטלפון שלך)</h2>
+  <div class="card">
+    <label class="muted">קוד הזמנת טיסה</label>
+    <input type="text" id="code-flight" placeholder="להקליד כאן">
+    <label class="muted" style="display:block;margin-top:10px">מספר אישור מלון</label>
+    <input type="text" id="code-hotel" placeholder="להקליד כאן">
+    <label class="muted" style="display:block;margin-top:10px">ביטוח נסיעות: חברה ומספר פוליסה</label>
+    <input type="text" id="code-ins" placeholder="להקליד כאן">
+    <label class="muted" style="display:block;margin-top:10px">טלפון חירום של הביטוח</label>
+    <input type="text" id="code-insphone" inputmode="tel" placeholder="להקליד כאן">
+    <p class="muted small">הקודים נשמרים רק במכשיר הזה ולא נשלחים לשום מקום.</p>
+  </div>
+</section>
+
+<!-- ===== MORE ===== -->
+<section class="page" id="p-more">
+  <div class="filters" id="moreTabs">
+    <button data-sub="tips" class="on">💡 טיפים</button>
+    <button data-sub="convert">💱 מטבע</button>
+    <button data-sub="phrases">🗣️ לדבר פולנית</button>
+    <button data-sub="transport">🚕 תחבורה</button>
+    <button data-sub="pack">✅ ציוד</button>
+    <button data-sub="exp">💰 הוצאות</button>
+    <button data-sub="sos">🆘 חירום</button>
+  </div>
+
+  <div class="sub" id="s-tips"><div id="tipList"></div></div>
+
+  <div class="sub" id="s-convert" hidden>
+    <div class="card">
+      <h3>זלוטי ⇄ שקל</h3>
+      <div class="conv">
+        <div><label>זלוטי (PLN)</label><input type="number" id="pln" inputmode="decimal" value="100"></div>
+        <div class="swap">⇄</div>
+        <div><label>שקל (₪)</label><input type="number" id="ils" inputmode="decimal"></div>
+      </div>
+      <p class="muted small" style="margin-top:10px">שער: 1 זלוטי = <input type="number" id="rate" step="0.01" style="width:80px;font-size:14px;padding:4px 6px;display:inline-block"> ₪ (שער משוער. אפשר לעדכן)</p>
+    </div>
+    <div class="card">
+      <h3>מחירים לדוגמה</h3>
+      <table id="priceTbl"></table>
+      <p class="muted small">אפשר לשלם בכרטיס אשראי כמעט בכל מקום. אם המסוף שואל "לחייב בשקלים או בזלוטי?", תמיד לבחור <b>זלוטי (PLN)</b>. טיפ מקובל במסעדה: 10%.</p>
+    </div>
+  </div>
+
+  <div class="sub" id="s-phrases" hidden>
+    <div class="warn" id="voiceWarn" hidden>🔈 בטלפון לא נמצא קול בפולנית. כדי להוסיף אותו: <b>הגדרות ← מערכת ← שפה וקלט ← המרת טקסט לדיבור ← Google ← התקנת נתוני קול ← פולנית</b>. אחרי ההתקנה ההשמעה עובדת גם בלי אינטרנט.</div>
+    <div class="card">
+      <h3>🗣️ להגיד משהו משלך</h3>
+      <p class="muted small" style="margin:2px 0 8px">כותבים בעברית ולוחצים "תרגם ודבר". Google Translate נפתח עם התרגום לפולנית, ושם יש כפתור רמקול ומצב שיחה דו-כיווני (צריך אינטרנט).</p>
+      <textarea id="heText" placeholder="למשל: יש לכם שולחן לשניים?"></textarea>
+      <button class="btn" id="trBtn">🌐 תרגם ודבר</button>
+      <a class="btn light" href="https://translate.google.com/?sl=pl&tl=iw&op=translate" target="_blank" rel="noopener">👂 מה הוא אמר? (פולנית ← עברית)</a>
+      <p class="muted small" style="margin:12px 0 6px">או להדביק טקסט בפולנית ולהשמיע אותו, גם בלי אינטרנט:</p>
+      <textarea id="plText" dir="ltr" placeholder="Dzień dobry!"></textarea>
+      <button class="btn" id="plBtn">🔊 השמע</button>
+    </div>
+    <p class="muted small" style="margin:0 4px 10px;color:#cfe3d6">🔊 משמיע · 🐢 משמיע לאט · נגיעה בטקסט מציגה אותו בגדול על כל המסך, כדי להראות לנהג או למלצר.</p>
+    <div id="phrList"></div>
+  </div>
+
+  <div class="sub" id="s-transport" hidden>
+    <div class="card">
+      <h3>✈️ הלוך: מהשדה למלון · חמישי 24.12, נחיתה 20:35</h3>
+      <p><span class="tag green">⭐ ההמלצה שלנו</span> <b>Bolt או Uber</b></p>
+      <table>
+        <tr><td>זמן</td><td>כ-20–25 דקות</td></tr>
+        <tr><td>מחיר</td><td>כ-40–70 זלוטי (כ-35–65 ₪)</td></tr>
+        <tr><td>למה</td><td>זה ערב חג המולד: התחבורה הציבורית נוסעת לפי לוח זמנים מצומצם, ואתם מגיעים בלילה, בקור ועם תיקים.</td></tr>
+      </table>
+      <p class="muted small">💡 מזמינים כבר באולם הנוסעים הנכנסים. האפליקציה מראה לאן ללכת לנקודת האיסוף, ויש שלטים בטרמינל. בערב החג יש פחות נהגים, אז כדאי לפתוח את האפליקציה מיד בנחיתה.</p>
+      <p><b>חלופה 1: מונית רשמית</b> מהתחנה שמול היציאה מהטרמינל. יש בה רק חברות מורשות (למשל Ele Taxi, Sawa Taxi, Super Taxi). בערך 50–80 זלוטי, ומשלמים במונה. <b>לא</b> לעלות עם מי שמציע מונית בתוך הטרמינל.</p>
+      <p><b>חלופה 2: רכבת</b> SKM בקו <b>S2</b> או <b>S3</b> מתחנת <i>Warszawa Lotnisko Chopina</i>, שנמצאת מתחת לטרמינל, עד <b>Warszawa Śródmieście</b>. הנסיעה כ-20 דקות, ומשם 3 דקות הליכה למלון. המחיר <b>4.40 זלוטי</b> לכרטיס של 75 דקות, שקונים במכונה ליד הרציף ומחתימים. ⚠️ בערב החג הרכבות נוסעות בתדירות נמוכה, אז לבדוק ב-Jakdojade.</p>
+      <p><b>חלופה 3: אוטובוס 175</b> עד מרכז העיר, כ-30 דקות, באותו כרטיס. זו האפשרות הכי זולה, אבל גם הכי איטית.</p>
+    </div>
+
+    <div class="card">
+      <h3>🛫 חזור: מהמלון לשדה · שני 28.12, טיסה 10:10</h3>
+      <p><span class="tag green">⭐ ההמלצה שלנו</span> <b>Bolt או Uber ב-07:30</b></p>
+      <p>יום שני בבוקר הוא שעת עומס, אז כדאי לחשב 25–35 דקות. אפשר להזמין את הנסיעה מראש באפליקציה (Schedule) כבר בערב הקודם.</p>
+      <p><b>חלופה: רכבת S2 או S3</b> מ-Warszawa Śródmieście, 3 דקות הליכה מהמלון. ביום חול הרכבות נוסעות בתדירות טובה, והנסיעה כ-20 דקות ו-4.40 זלוטי. זו אפשרות מצוינת אם יש עומס בכבישים.</p>
+    </div>
+
+    <div class="card">
+      <h3>🏙️ בתוך העיר</h3>
+      <p>המלון במרכז, וכמעט הכל במרחק הליכה או נסיעה קצרה:</p>
+      <table>
+        <tr><td>🎄 העיר העתיקה</td><td>Bolt כ-10 דקות · הליכה כ-30 דקות</td></tr>
+        <tr><td>🌳 פארק Łazienki</td><td>Bolt כ-10 דקות</td></tr>
+        <tr><td>🍸 Nowy Świat</td><td>הליכה כ-15 דקות</td></tr>
+        <tr><td>💦 Suntago</td><td>Bolt כ-50–60 דקות · כ-150–200 זלוטי לכיוון</td></tr>
+      </table>
+      <p class="muted small">💡 באוטובוס או בחשמלית: מקלידים את היעד ב-Jakdojade או בגוגל מפות, והם מראים את הקו והתחנה המדויקים.</p>
+    </div>
+
+    <div class="card">
+      <h3>🎟️ כרטיסים לתחבורה ציבורית</h3>
+      <table>
+        <tr><td>20 דקות</td><td>3.40 זלוטי</td></tr>
+        <tr><td>75 דקות</td><td>4.40 זלוטי (כולל החלפות)</td></tr>
+        <tr><td>24 שעות</td><td>~15 זלוטי</td></tr>
+      </table>
+      <p class="muted small">אותו כרטיס תקף במטרו, באוטובוס, בחשמלית וברכבות SKM. קונים במכונה בתחנה או בתוך החשמלית והאוטובוס (אפשר בכרטיס אשראי, בלי מגע), או באפליקציית Jakdojade. <b>חובה להחתים מיד כשעולים</b>, כי הקנס גבוה.</p>
+    </div>
+
+    <div class="card">
+      <h3>📲 אפליקציות להוריד לפני הטיסה</h3>
+      <table>
+        <tr><td>🚕 <b>Bolt</b></td><td>הכי נפוצה בוורשה ובדרך כלל הכי זולה. כדאי לחבר אליה כרטיס אשראי כבר בארץ.</td></tr>
+        <tr><td>🚗 <b>Uber</b></td><td>גיבוי, כדי להשוות מחיר.</td></tr>
+        <tr><td>🚖 <b>FREENOW</b></td><td>מזמינים דרכה מוניות רשמיות.</td></tr>
+        <tr><td>🚇 <b>Jakdojade</b></td><td>הכי טובה לתחבורה ציבורית: מסלולים, זמנים בזמן אמת וקניית כרטיסים. יש בה ממשק באנגלית.</td></tr>
+        <tr><td>🗺️ <b>Google Maps</b></td><td>להוריד מראש את מפת ורשה לשימוש בלי אינטרנט.</td></tr>
+        <tr><td>🗣️ <b>Google Translate</b></td><td>להוריד חבילת פולנית לשימוש בלי אינטרנט. יש בה גם תרגום ממצלמה, שעוזר עם תפריטים.</td></tr>
+        <tr><td>🍕 <b>Wolt / Glovo</b></td><td>משלוחי אוכל למלון. שימושי מאוד בערבי החג, כשהרבה מסעדות סגורות.</td></tr>
+      </table>
+      <p class="muted small">🚲 שירות האופניים השיתופיים של העירייה לא פועל בחורף. קורקינטים יש, אבל בקרח ובשלג לא מומלץ לנסוע עליהם.</p>
+    </div>
+  </div>
+
+  <div class="sub" id="s-pack" hidden>
+    <div class="card">
+      <div class="muted" id="packTxt"></div>
+      <div class="prog"><div id="packBar"></div></div>
+    </div>
+    <div id="packList"></div>
+    <button class="btn light" id="packReset">איפוס הרשימה</button>
+  </div>
+
+  <div class="sub" id="s-exp" hidden>
+    <div class="card">
+      <div class="muted">סה״כ הוצאנו</div>
+      <div class="totbig" id="expTotIls">0 ₪</div>
+      <div class="muted" id="expTotPln" style="direction:ltr;text-align:right">0 zł</div>
+      <div id="budgetBox" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h3>➕ הוצאה חדשה</h3>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div style="flex:1"><label class="muted small">סכום</label><input type="number" id="expAmt" inputmode="decimal" placeholder="0"></div>
+        <div class="seg" id="expCur"><button data-c="PLN" class="on">זלוטי</button><button data-c="ILS">₪</button><button data-c="EUR">€</button></div>
+      </div>
+      <div class="cats" id="expCats"></div>
+      <input type="text" id="expNote" placeholder="הערה (לא חובה), למשל: יין חם בשוק" style="font-size:15px">
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <label class="muted small">מי שילם?</label>
+        <div class="seg" id="expWho"><button data-w="אבא" class="on">אבא</button><button data-w="בת">בת</button><button data-w="משותף">משותף</button></div>
+      </div>
+      <button class="btn" id="expAdd" style="width:100%;justify-content:center;font-size:16px;padding:12px">שמירה</button>
+    </div>
+
+    <div class="card"><h3>📊 לפי קטגוריה</h3><div id="expByCat" class="muted">עוד אין הוצאות</div></div>
+    <div class="card"><h3>📅 לפי יום</h3><div id="expByDay" class="muted">עוד אין הוצאות</div></div>
+    <div class="card"><h3>🧾 כל ההוצאות</h3><div id="expList" class="muted">עוד אין הוצאות</div></div>
+
+    <div class="card">
+      <h3>⚙️ הגדרות</h3>
+      <label class="muted small">תקציב לטיול בשקלים (לא חובה)</label>
+      <input type="number" id="expBudget" inputmode="decimal" placeholder="למשל 3000">
+      <label class="muted small" style="display:block;margin-top:8px">שער יורו בשקלים</label>
+      <input type="number" id="expEur" step="0.01" inputmode="decimal">
+      <p class="muted small">שער הזלוטי נלקח ממחשבון המטבע. ההוצאות נשמרות רק בטלפון הזה.</p>
+      <button class="btn light" id="expExport">📤 שיתוף סיכום (וואטסאפ)</button>
+      <button class="btn light" id="expClear">🗑️ מחיקת כל ההוצאות</button>
+    </div>
+  </div>
+
+  <div class="sub" id="s-sos" hidden>
+    <div class="card">
+      <h3>☎️ מספרי חירום</h3>
+      <table>
+        <tr><td>חירום כללי</td><td><a href="tel:112"><b>112</b></a></td></tr>
+        <tr><td>אמבולנס</td><td><a href="tel:999">999</a></td></tr>
+        <tr><td>משטרה</td><td><a href="tel:997">997</a></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>🇮🇱 שגרירות ישראל בוורשה</h3>
+      <table>
+        <tr><td>כתובת</td><td>ul. Krzywickiego 24</td></tr>
+        <tr><td>טלפון</td><td><a href="tel:+48225970500">+48 22 597 05 00</a></td></tr>
+      </table>
+      <p class="muted small">חדר המצב של משרד החוץ (24/7): <a href="tel:+97225303155">+972-2-5303155</a></p>
+    </div>
+    <div class="card">
+      <h3>💊 בית מרקחת</h3>
+      <p>בפולנית: <b>Apteka</b>. בית מרקחת פתוח 24 שעות נקרא <b>Apteka całodobowa</b>.</p>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=apteka+całodobowa+Warszawa" target="_blank" rel="noopener">📍 חיפוש בית מרקחת פתוח</a>
+    </div>
+    <div class="card">
+      <h3>📌 שווה לזכור</h3>
+      <p class="muted">לצלם את הדרכונים ולשמור עותק בטלפון. להחזיק את פרטי ביטוח הנסיעות ואת מספר החירום שלו. לשמור במלון בכספת כרטיס אשראי נוסף.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="show" role="dialog"><div class="big" id="showPl"></div><div class="he" id="showHe"></div>
+  <button class="btn" id="showSay" style="margin-top:24px;font-size:18px">🔊 השמע</button>
+  <button class="btn light" id="showClose" style="margin-top:12px">סגירה</button></div>
+
+<nav id="nav">
+  <button data-go="home" class="on"><span class="i">🏠</span>בית</button>
+  <button data-go="plan"><span class="i">📅</span>לו״ז</button>
+  <button data-go="map"><span class="i">🗺️</span>מפה</button>
+  <button data-go="places"><span class="i">📍</span>מקומות</button>
+  <button data-go="book"><span class="i">🎫</span>הזמנות</button>
+  <button data-go="more"><span class="i">🧰</span>כלים</button>
+</nav>
+
+<script src="lib/leaflet.js"></script>
+<script>
+const MAP = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const DEP = new Date("2026-12-24T17:30:00+02:00");
+const ARR = new Date("2026-12-24T20:35:00+01:00");
+const RET = new Date("2026-12-28T10:10:00+01:00");
+
+/* ---------- Schedule ---------- */
+const DAYS = [
+ {id:"2026-12-24", tab:"ה׳ 24.12", title:"יום ה׳ 24.12 · ערב חג המולד", note:"נוחתים בערב. רוב המקומות סגורים, אז הערב רגוע ונכנסים לאווירה.", ev:[
+  {t:"14:30", h:"יוצאים לנתב״ג", d:"להגיע 3 שעות לפני הטיסה. טרמינל 3.", fixed:1},
+  {t:"17:30", h:"✈️ המראה LY5405", d:"טיסה של 4 שעות. מומלץ לאכול משהו בשדה או לקנות אוכל לטיסה.", fixed:1},
+  {t:"20:35", h:"🛬 נחיתה בוורשה", d:"השעון בפולין מאחור בשעה אחת מישראל. מזמינים Bolt למלון.", fixed:1, q:"Warsaw Chopin Airport"},
+  {t:"21:15", h:"🏨 צ׳ק-אין במלון", d:"Warsaw Presidential Hotel. לשאול בקבלה אם המסעדה או שירות החדרים פתוחים הערב.", fixed:1, q:"Warsaw Presidential Hotel"},
+  {t:"21:45", h:"🌟 טיול קצר: ארמון התרבות המואר", d:"5 דקות הליכה מהמלון. הארמון מואר בלילה, ויש קישוטי חג ברחבה.", q:"Palace of Culture and Science Warsaw"},
+ ]},
+ {id:"2026-12-25", tab:"ו׳ 25.12", title:"יום ו׳ 25.12 · חג המולד", note:"יום פינוק: פארק מים, סאונות ומנוחה, ובערב Whiskey in the Jar.", ev:[
+  {t:"09:30", h:"☕ ארוחת בוקר רגועה במלון"},
+  {t:"10:50", h:"🚕 יוצאים ל-Suntago", d:"בערך 50–60 דקות נסיעה, הכי נוח ב-Bolt. <b>בחג יש מעט נהגים, אז כדאי להזמין כבר ב-10:30.</b> לבדוק לפני כן שהמקום פתוח בחג המולד ולקנות כרטיסים מראש באתר.", q:"Suntago Wodny Świat"},
+  {t:"12:00", h:"💦 Suntago: יום במים", d:"בריכות חמות, מגלשות ואזור סאונות (מגיל 16 ומעלה). יש מסעדות במקום. לא לשכוח בגד ים וכפכפים.", fixed:1, q:"Suntago Wodny Świat"},
+  {t:"17:00", h:"🚕 חוזרים למלון", d:"הנסיעה חזרה מחוץ לעיר בערב חג יכולה לקחת זמן להזמין, אז כדאי לפתוח את Bolt כבר ב-16:45."},
+  {t:"19:30", h:"🥃 Whiskey in the Jar", d:"ההזמנה שלכם. בורגרים וסטייקים, קוקטיילים ולפעמים מוזיקה חיה.", fixed:1, q:"Whiskey in the Jar Warszawa"},
+ ]},
+ {id:"2026-12-26", tab:"ש׳ 26.12", title:"יום ש׳ 26.12 · יום חג שני", note:"העיר העתיקה, שוק חג המולד והחלקה על הקרח, ובלילה יוצאים לבלות.", ev:[
+  {t:"09:30", h:"☕ ארוחת בוקר"},
+  {t:"11:00", h:"🚶 הליכה בדרך המלכותית", d:"Krakowskie Przedmieście ו-Nowy Świat: רחובות יפים עם קישוטים ותאורה, בדרך לעיר העתיקה. אפשר גם לנסוע ב-Bolt עד כיכר הטירה.", q:"Krakowskie Przedmieście Warszawa"},
+  {t:"12:00", h:"🏰 כיכר הטירה המלכותית", d:"עץ חג המולד הגדול של העיר וחומות הטירה.", q:"Plac Zamkowy Warszawa"},
+  {t:"12:30", h:"🎄 שוק חג המולד בעיר העתיקה", d:"דוכנים בכיכר השוק וליד הברביקן. לנסות יין חם (grzaniec), גבינה מעושנת (oscypek) ובייגלה פולני (obwarzanek).", q:"Rynek Starego Miasta Warszawa"},
+  {t:"14:00", h:"⛸️ החלקה על הקרח בכיכר", d:"משטח ההחלקה בלב העיר העתיקה, מוקף אורות חג. לבדוק שעות פתיחה בחג.", q:"lodowisko Rynek Starego Miasta Warszawa"},
+  {t:"15:30", h:"🌆 תאורת חג עם החשכה", d:"כשמחשיך כל הדרך מוארת. זו השעה הכי יפה לצילומים."},
+  {t:"17:00", h:"🛌 מנוחה קצרה במלון"},
+  {t:"19:30", h:"🐘 Der Elefant", d:"ההזמנה שלכם. ליד הגן הסקסוני: כ-12 דקות ב-Bolt או כ-26 דקות הליכה מהמלון.", fixed:1, q:"Der Elefant Warszawa"},
+  {t:"22:00", h:"🍸 יוצאים לבלות!", d:"הערב של יום החג השני הוא הלילה הכי חי בעיר. מתחילים בחצר הברים Pawilony ב-Nowy Świat, ומי שרוצה ממשיך למועדון. כל האפשרויות במסך המקומות, בקטגוריה חיי לילה.", q:"Pawilony Nowy Świat 22 Warszawa"},
+ ]},
+ {id:"2026-12-27", tab:"א׳ 27.12", title:"יום א׳ 27.12 · יום ראשון", note:"פארק, שוקו וקינוחים, ובערב הסטייק.", ev:[
+  {t:"10:00", h:"🌳 פארק Łazienki", d:"פארק מלכותי עם ארמון על המים, טווסים וסנאים. בחורף הוא שקט ויפה.", q:"Łazienki Królewskie"},
+  {t:"12:30", h:"🍩 Café Blikle ב-Nowy Świat", d:"קונדיטוריה היסטורית שפועלת מ-1869. לנסות את הפונצ׳קי (סופגניה פולנית).", q:"Blikle Nowy Świat 35 Warszawa"},
+  {t:"14:00", h:"🍫 שוקו חם ב-E. Wedel", d:"בית השוקולד הוותיק של ורשה. השוקו שם סמיך במיוחד.", q:"E. Wedel Pijalnia Czekolady Szpitalna 8"},
+  {t:"15:30", h:"🛌 מנוחה במלון", d:"או שעה בספא."},
+  {t:"19:30", h:"🥩 Beef and Pepper Steak House", d:"ההזמנה שלכם: 2 סועדים, אולם פנימי. 5 דקות הליכה מהמלון.", fixed:1, q:"Beef and Pepper Steak House Nowogrodzka 47A Warszawa"},
+  {t:"21:30", h:"🍹 קוקטייל של סוף טיול (אופציונלי)", d:"Woda Ognista ב-Wilcza 8, בערך 10 דקות הליכה. רק לא להאריך, כי מחר קמים מוקדם!", q:"Woda Ognista Wilcza 8 Warszawa"},
+ ]},
+ {id:"2026-12-28", tab:"ב׳ 28.12", title:"יום ב׳ 28.12 · חוזרים הביתה", note:"בוקר מוקדם. לארוז כבר בלילה הקודם!", ev:[
+  {t:"06:45", h:"⏰ השכמה וארוחת בוקר מהירה"},
+  {t:"07:30", h:"🚕 צ׳ק-אאוט ו-Bolt לשדה", fixed:1, q:"Warsaw Chopin Airport"},
+  {t:"08:00", h:"🛍️ בשדה: בידוק ודיוטי פרי", d:"היום חנויות הדיוטי פרי פתוחות, אז זו ההזדמנות לקניות."},
+  {t:"10:10", h:"✈️ המראה LY5402", fixed:1},
+  {t:"14:55", h:"🏠 נחיתה בנתב״ג, טרמינל 3", fixed:1},
+ ]},
+];
+
+/* ---------- Places ---------- */
+const CATS = {all:"הכל", xmas:"🎄 חג המולד", night:"🍸 חיי לילה", spa:"💦 ספא ומים", sight:"🏛️ אתרים", food:"🍽️ אוכל", sweet:"☕ קפה ומתוקים", shop:"🛍️ קניות"};
+const PLACES = [
+ {c:"xmas", n:"שוק חג המולד בעיר העתיקה", en:"Old Town Christmas Market", q:"Rynek Starego Miasta Warszawa", d:"הדוכנים פזורים בכיכר השוק ולאורך החומות עד הברביקן. יש בו עץ ענק, יין חם ואוכל פולני. פתוח בערך מסוף נובמבר עד תחילת ינואר.", tip:"הכי יפה עם החשכה, אחרי 15:30", price:"כניסה חופשית"},
+ {c:"xmas", n:"החלקה על הקרח בעיר העתיקה", en:"Lodowisko · Rynek Starego Miasta", q:"lodowisko Rynek Starego Miasta Warszawa", d:"בחורף מקימים משטח החלקה בלב כיכר העיר העתיקה, מוקף בבתים צבעוניים ובאורות חג. אפשר לשכור מחליקיים במקום. חוויה שמתאימה מאוד לאבא ובת!", tip:"לבדוק שעות פתיחה בחג. מתאים לשלב עם הביקור בשוק ב-26.12", price:"~15–25 זלוטי + השכרת מחליקיים"},
+ {c:"xmas", n:"כיכר הטירה המלכותית", en:"Plac Zamkowy", q:"Plac Zamkowy Warszawa", d:"עץ חג המולד הראשי של העיר, ובערב מופעי אורות על חזית הטירה.", price:"חינם"},
+ {c:"xmas", n:"הדרך המלכותית", en:"Krakowskie Przedmieście & Nowy Świat", q:"Krakowskie Przedmieście Warszawa", d:"שדרה מוארת באורות חג באורך כ-2 ק״מ, בין ארמונות וכנסיות. אפשר ללכת בה מהמרכז עד העיר העתיקה.", price:"חינם"},
+ {c:"xmas", n:"ארמון התרבות והמדע", en:"Palace of Culture and Science", q:"Palace of Culture and Science Warsaw", d:"מגדל הסמל של ורשה, ליד המלון. בקומה 30 יש תצפית על כל העיר. בחג לבדוק אם היא פתוחה.", price:"תצפית: ~35 זלוטי"},
+ {c:"night", n:"פאווילוני", en:"Pawilony · Nowy Świat 22/28", q:"Pawilony Nowy Świat 22 Warszawa", d:"חצר פנימית נסתרת עם עשרות ברים זעירים צמודים זה לזה, כל אחד בסגנון אחר. המקום הכי חי בעיר בלילה, והאווירה צעירה ומשוחררת.", tip:"הכניסה דרך מעבר בבניין ב-Nowy Świat. עובד בעיקר בסופי שבוע ובערבים מאוחרים", price:"בירה ~15–20 זלוטי"},
+ {c:"night", n:"Pijalnia Wódki i Piwa", en:"Nowy Świat / Old Town", q:"Pijalnia Wódki i Piwa Nowy Świat Warszawa", d:"רשת ברים פולנית קלאסית: צ׳ייסרים של וודקה בטעמים, בירה ונשנושים פולניים במחירים זולים מאוד. רועש, שמח ומקומי.", price:"צ׳ייסר ~10 זלוטי"},
+ {c:"night", n:"Woda Ognista", en:"Cocktail bar · Wilcza 8", q:"Woda Ognista Wilcza 8 Warszawa", d:"בר קוקטיילים אלגנטי בסגנון שנות ה-20, ונחשב מהטובים בעיר. מתאים לערב רגוע עם משקה טוב.", tip:"כדאי להזמין שולחן מראש", price:"קוקטייל ~40–50 זלוטי"},
+ {c:"night", n:"Plac Zbawiciela", en:"כיכר הבילויים ההיפסטרית", q:"Plac Zbawiciela Warszawa", d:"כיכר עגולה ויפה עם בתי קפה וברים מסביב. ביום שותים בה קפה, ובערב הברים מתמלאים.", price:"בירה ~15–20 זלוטי"},
+ {c:"night", n:"Bar Studio", en:"בתוך ארמון התרבות", q:"Bar Studio Plac Defilad 1 Warszawa", d:"בר ומועדון בבניין ארמון התרבות, כמה דקות הליכה מהמלון. יש בו מסיבות ואירועי מוזיקה בסופי שבוע.", tip:"לבדוק באינסטגרם שלהם מה יש בערב", price:""},
+ {c:"night", n:"Smolna", en:"Techno club · Smolna 38", q:"Smolna 38 Warszawa club", d:"מועדון הטכנו המוכר בוורשה, ופתוח עד הבוקר. מתאים למי שאוהבים מסיבות אלקטרוניות.", tip:"מסיבות בעיקר בשישי ובשבת. לבדוק אם יש אירוע ב-26.12", price:"כניסה ~40–80 זלוטי"},
+ {c:"night", n:"Plan B", en:"Pub · Plac Zbawiciela", q:"Plan B Plac Zbawiciela Warszawa", d:"כנראה הבר הפופולרי בעיר: פשוט, צפוף ושמח. סטודנטים ומקומיים, ו-DJ בסופי שבוע.", price:"בירה ~15–20 זלוטי"},
+ {c:"night", n:"Kufle i Kapsle", en:"Craft beer · ליד המלון", q:"Kufle i Kapsle Nowogrodzka Warszawa", d:"פאב בירה בוטיק עם 12 ברזים שמתחלפים כל הזמן. כמה דקות הליכה מהמלון, ומתאים לבירה לפני או אחרי הארוחה.", price:"בירה ~18–25 זלוטי"},
+ {c:"night", n:"Cuda na Kiju", en:"Craft beer · Nowy Świat", q:"Cuda na Kiju Nowy Świat Warszawa", d:"בר בירה פולנית מקומית בחצר מתחת לבניין ההיסטורי של המפלגה הקומוניסטית. האווירה צעירה ושמחה.", price:"בירה ~18–25 זלוטי"},
+ {c:"night", n:"Hard Rock Cafe", en:"Live music · Złote Tarasy", q:"Hard Rock Cafe Warszawa Złote Tarasy", d:"מוזיקת רוק, המבורגרים ולפעמים להקות חיות. צמוד למלון, ואופציה בטוחה לערב שבו הרבה מקומות סגורים.", tip:"גם כשהקניון סגור יש לפעמים כניסה מבחוץ. לבדוק שעות בחג", price:"קוקטייל ~35–45 זלוטי"},
+ {c:"night", n:"Pardon, To Tu", en:"Jazz & indie bar · Plac Grzybowski", q:"Pardon To Tu Plac Grzybowski Warszawa", d:"בר קטן ואינטימי עם הופעות ג׳אז, מוזיקה אלטרנטיבית וקהל אמנים.", price:"כניסה להופעות ~30–60 זלוטי"},
+ {c:"night", n:"12on14 Jazz Club", en:"Jazz club", q:"12on14 Jazz Club Warszawa", d:"מועדון ג׳אז עם הופעות חיות של מוזיקאים פולנים ובינלאומיים. ערב רגוע ואיכותי.", tip:"לבדוק בתוכנייה באתר שלהם ולהזמין מקום", price:"כרטיס ~50–100 זלוטי"},
+ {c:"night", n:"Level 27", en:"Rooftop club · גורד שחקים", q:"Level 27 Warszawa", d:"מועדון בקומה 27 עם נוף מטורף על העיר בלילה. R&B והיפ-הופ, וקהל מגונדר.", tip:"קוד לבוש מכובד. בעיקר בשישי ובשבת", price:"כניסה משתנה"},
+ {c:"night", n:"The Roof Sky Bar", en:"Rooftop bar · Crowne Plaza The HUB", q:"The Roof Sky Bar Rondo Daszyńskiego 2 Warszawa", d:"בר על גג מלון Crowne Plaza, עם נוף לקו הרקיע של ורשה. מתאים לקוקטייל עם נוף.", tip:"בחורף לבדוק אם הבר פתוח או סגור לעונה", price:"קוקטייל ~45–60 זלוטי"},
+ {c:"night", n:"Opera Club", en:"Club · מתחת לתיאטרון הגדול", q:"Opera Club Plac Teatralny Warszawa", d:"מועדון במרתפים המקומרים של בית האופרה, עם עיצוב מרשים. מוזיקה מסחרית ו-house.", tip:"בעיקר בשישי ובשבת. קוד לבוש מכובד", price:"כניסה ~30–50 זלוטי"},
+ {c:"night", n:"רחוב Mazowiecka", en:"Club street · Śródmieście", q:"Mazowiecka Warszawa kluby", d:"רחוב קצר במרכז שמלא מועדונים וברים זה ליד זה. מסתובבים ונכנסים למקום שהכי מוצא חן.", tip:"הכי טוב אחרי 23:00 בסופי שבוע. כדאי לבדוק מראש ביקורות בגוגל על מקום ספציפי", price:""},
+ {c:"night", n:"Proxima", en:"Live music club", q:"Proxima Warszawa klub", d:"מועדון הופעות בינוני של רוק, אינדי ומוזיקה אלקטרונית. בודקים מה יש בערב באתר ובאינסטגרם שלהם.", price:"כרטיס להופעה משתנה"},
+ {c:"night", n:"Hydrozagadka", en:"Live music · Praga", q:"Hydrozagadka Warszawa", d:"מועדון אלטרנטיבי מוכר בשכונת Praga שמעבר לנהר, עם הופעות ומסיבות. אווירה מקומית ואותנטית.", tip:"כ-15 דקות ב-Bolt מהמלון", price:"כניסה ~20–40 זלוטי"},
+ {c:"night", n:"מסיבת יום החג השני", en:"26.12 · Drugi dzień świąt", q:"kluby Warszawa Śródmieście", d:"ב-26.12 בערב, אחרי יומיים של ארוחות משפחתיות, פולנים יוצאים לבלות. זה כנראה הלילה הכי חי בטיול שלכם, ובמיוחד השנה, כשהוא יוצא במוצאי שבת.", tip:"ב-24 וב-25.12 בערב רוב הברים והמועדונים סגורים", price:""},
+ {c:"spa", n:"Suntago Wodny Świat", en:"Suntago Water World", q:"Suntago Wodny Świat", d:"אחד ממתחמי המים המקורים הגדולים באירופה: לגונות טרופיות חמות, מגלשות ועולם סאונות ענק (Saunaria, מגיל 16). נמצא ב-Wręcza ליד Mszczonów, בערך 50–60 דקות נסיעה.", tip:"לקנות כרטיסים מראש באתר ולבדוק שעות פתיחה בחג. שימו לב: כמו במרכז אירופה, לחלק מהסאונות נכנסים בלי בגד ים, עם מגבת בלבד", price:"~150–250 זלוטי לאדם, תלוי בכרטיס"},
+ {c:"spa", n:"ספא במלונות בעיר", en:"Hotel day spa", q:"day spa hotel Warszawa Śródmieście", d:"כמה מלונות במרכז, כמו Raffles Europejski, InterContinental ו-Hilton, מציעים כניסה יומית לבריכה ולסאונה או טיפולים גם למי שלא מתארח אצלם. מתאים לאחר צהריים רגוע בלי לנסוע רחוק.", tip:"לשאול גם בקבלה של המלון שלכם אם יש ספא או הסדר עם ספא קרוב", price:"~150–400 זלוטי"},
+ {c:"sight", n:"פארק Łazienki המלכותי", en:"Łazienki Królewskie", q:"Łazienki Królewskie", d:"פארק ענק עם ארמון על האי, טווסים, סנאים ופסל שופן. בחורף הוא שקט ויפה.", price:"כניסה לפארק חופשית"},
+ {c:"sight", n:"הטירה המלכותית", en:"Royal Castle", q:"Royal Castle Warsaw", d:"משכן מלכי פולין, ששוחזר אחרי המלחמה. בחגים בדרך כלל סגור. לבדוק.", price:"~50 זלוטי"},
+ {c:"sight", n:"מוזיאון POLIN", en:"POLIN Museum", q:"POLIN Museum of the History of Polish Jews", d:"מוזיאון מרשים על אלף שנות יהודי פולין, בשטח הגטו לשעבר. בחגים לבדוק שעות פתיחה.", price:"~45 זלוטי"},
+ {c:"food", n:"Beef and Pepper Steak House", en:"ההזמנה שלכם · 27.12 · 19:30", q:"Beef and Pepper Steak House Nowogrodzka 47A Warszawa", d:"מסעדת סטייקים מצוינת, 5 דקות הליכה מהמלון.", price:"~150–250 זלוטי לאדם"},
+ {c:"food", n:"Whiskey in the Jar", en:"ההזמנה שלכם · 25.12 · 19:30", q:"Whiskey in the Jar Warszawa", d:"מסעדה ובר עם בורגרים וסטייקים, קוקטיילים ומוזיקה חיה. דירוג 4.6 בגוגל.", price:""},
+ {c:"food", n:"Der Elefant", en:"ההזמנה שלכם · 26.12 · 19:30", q:"Der Elefant Warszawa", d:"מסעדה ליד הגן הסקסוני, בערך 12 דקות נסיעה מהמלון.", price:""},
+ {c:"food", n:"Zapiecek", en:"Pierogi · Old Town", q:"Zapiecek Świętojańska Warszawa", d:"רשת פשוטה ונעימה לפיירוגי, הכיסונים הפולניים. יש סניפים בעיר העתיקה ובמרכז.", price:"~40–60 זלוטי לאדם"},
+ {c:"food", n:"Stary Dom", en:"Polish classic", q:"Stary Dom restauracja Warszawa", d:"מסעדה פולנית קלאסית ומוערכת מאוד: ברך חזיר, זורק (מרק חמוץ) ואווז. חובה להזמין מקום.", price:"~100–150 זלוטי לאדם"},
+ {c:"food", n:"Hala Koszyki", en:"Food Hall", q:"Hala Koszyki Warszawa", d:"מתחם אוכל בהאנגר היסטורי עם הרבה דוכנים ובר. מתאים לכל טעם. בחגים לבדוק שעות פתיחה.", price:"~50–90 זלוטי לאדם"},
+ {c:"sweet", n:"Café Blikle", en:"Nowy Świat 35", q:"Blikle Nowy Świat 35 Warszawa", d:"קונדיטוריה היסטורית מ-1869, מפורסמת בפונצ׳קי, הסופגניות הפולניות עם ריבת ורדים.", price:"~10–30 זלוטי"},
+ {c:"sweet", n:"E. Wedel – בית השוקולד", en:"Pijalnia Czekolady", q:"E. Wedel Pijalnia Czekolady Szpitalna 8", d:"הסניף ההיסטורי של מותג השוקולד הפולני. שוקו חם סמיך, עוגות ומתנות.", price:"~25–45 זלוטי"},
+ {c:"shop", n:"Złote Tarasy", en:"קניון ליד המלון", q:"Złote Tarasy", d:"הקניון הגדול במרכז, 3 דקות הליכה מהמלון. החנויות סגורות בכל ימי הטיול בגלל איסורי המסחר, אבל הקולנוע וחלק מהמסעדות בדרך כלל פתוחים.", tip:"יש כניסה גם מהתחנה המרכזית", price:""},
+ {c:"shop", n:"דיוטי פרי בשדה שופן", en:"Chopin Airport Duty Free", q:"Warsaw Chopin Airport", d:"ב-28.12 בבוקר, זה המקום היחיד לקניות בטיול: וודקה פולנית, שוקולד Wedel וקוסמטיקה.", price:""},
+];
+
+/* ---------- Phrase data ---------- */
+const PHR = {
+ "👋 בסיס":[
+  ["Dzień dobry","ג׳ֶן דוֹבְּרִי","שלום / בוקר טוב"],
+  ["Dobry wieczór","דוֹבְּרִי וְויֶצְ׳וּר","ערב טוב"],
+  ["Dziękuję bardzo","ג׳ֶנְקוּיֶה בַּרְדְזוֹ","תודה רבה"],
+  ["Proszę","פְּרוֹשֶה","בבקשה"],
+  ["Tak","טַק","כן"],
+  ["Nie","נְיֶה","לא"],
+  ["Przepraszam","פְּשֶפְּרָשָם","סליחה"],
+  ["Nie rozumiem","נְיֶה רוֹזוּמְיֶם","אני לא מבין/ה"],
+  ["Czy mówi Pan po angielsku?","צְ׳י מוּבִי פָּן פּוֹ אַנְגְיֶלְסְקוּ?","אתה מדבר אנגלית? (לאישה: Pani במקום Pan)"],
+  ["Wesołych Świąt!","וֶסוֹוִיח שְוְויוֹנְט!","חג שמח!"],
+  ["Do widzenia","דוֹ וִידְזֶנְיָה","להתראות"],
+ ],
+ "🍽️ מסעדה":[
+  ["Mamy rezerwację","מָמִי רֶזֶרְוַוצְיֶה","יש לנו הזמנה"],
+  ["Stolik dla dwóch osób, proszę","סְטוֹלִיק דְלָה דְווּח אוֹסוּבּ, פְּרוֹשֶה","שולחן לשניים בבקשה"],
+  ["Czy jest menu po angielsku?","צְ׳י יֶסְט מֶנוּ פּוֹ אַנְגְיֶלְסְקוּ?","יש תפריט באנגלית?"],
+  ["Poproszę wodę niegazowaną","פּוֹפְּרוֹשֶה ווֹדֶה נְיֶגָזוֹוָונוֹ","מים בלי גז בבקשה"],
+  ["Dwa piwa, proszę","דְוָוה פִּיוָוה, פְּרוֹשֶה","שתי בירות בבקשה"],
+  ["Było pyszne!","בִּיווֹ פִּישְנֶה!","היה טעים!"],
+  ["Rachunek, proszę","רַחוּנֶק, פְּרוֹשֶה","חשבון בבקשה"],
+  ["Czy mogę zapłacić kartą?","צְ׳י מוֹגֶה זָפְּוָוצִ׳יץ׳ קַרְטוֹ?","אפשר לשלם בכרטיס?"],
+  ["Smacznego!","סְמַצְ׳נֶגוֹ!","בתיאבון!"],
+  ["Na zdrowie!","נָה זְדְרוֹבְיֶה!","לחיים!"],
+ ],
+ "🚕 תחבורה וכיוונים":[
+  ["Do hotelu Presidential, Aleje Jerozolimskie sześćdziesiąt pięć, proszę","דוֹ הוֹטֶלוּ פְּרֶזִידֶנְצְיָאל, אָלֶיֶה יֶרוֹזוֹלִימְסְקְיֶה 65, פְּרוֹשֶה","למלון פרזידנשל בבקשה"],
+  ["Na lotnisko, proszę","נָה לוֹטְנִיסְקוֹ, פְּרוֹשֶה","לשדה התעופה בבקשה"],
+  ["Gdzie jest…?","גְדְזְ׳יֶה יֶסְט…?","איפה נמצא…?"],
+  ["Jak dojść do Starego Miasta?","יַאק דוֹיְשְץ׳ דוֹ סְטָרֶגוֹ מְיַאסְטָה?","איך מגיעים לעיר העתיקה?"],
+  ["Prosto","פְּרוֹסְטוֹ","ישר"],
+  ["W lewo / W prawo","וּלֶבוֹ / פְפְּרָבוֹ","שמאלה / ימינה"],
+ ],
+ "🎄 בשוק":[
+  ["Ile kosztuje?","אִילֶה קוֹשְטוּיֶה?","כמה זה עולה?"],
+  ["Dwa grzańce, proszę","דְוָוה גְזַ׳נְיְצֶה, פְּרוֹשֶה","שני יין חם בבקשה"],
+  ["Poproszę to","פּוֹפְּרוֹשֶה טוֹ","את זה בבקשה"],
+  ["To wszystko","טוֹ פְשִיסְטְקוֹ","זה הכל"],
+ ],
+ "🆘 חירום":[
+  ["Pomocy!","פּוֹמוֹצִי!","הצילו!"],
+  ["Potrzebuję lekarza","פּוֹטְשֶבּוּיֶה לֶקָאזָ׳ה","אני צריך/ה רופא"],
+  ["Gdzie jest apteka?","גְדְזְ׳יֶה יֶסְט אַפְּטֶקָה?","איפה בית מרקחת?"],
+  ["Proszę zadzwonić po policję","פְּרוֹשֶה זָדְזְווֹנִיץ׳ פּוֹ פּוֹלִיצְיֶה","בבקשה תתקשרו למשטרה"],
+  ["Zgubiłem paszport","זְגוּבִּיוֶם פַּשְפּוֹרְט","איבדתי דרכון (אישה: Zgubiłam, זְגוּבִּיוָאם)"],
+ ],
+};
+
+/* ---------- Packing ---------- */
+const PACK = {
+ "📄 מסמכים":["דרכונים (בתוקף)","ביטוח נסיעות","כרטיס אשראי + כרטיס גיבוי","קצת זלוטי במזומן (או למשוך בשדה)","צילום של הדרכונים בטלפון"],
+ "🧥 חורף (0° עד ‎-5°)":["מעיל חם ועמיד למים","כובע צמר, צעיף וכפפות","ביגוד תרמי","נעליים חמות ועמידות למים","גרביים עבות"],
+ "💦 ספא ופארק מים":["בגד ים","כפכפים","שקית למגבת ולבגד ים רטובים"],
+ "🔌 אלקטרוניקה":["מטענים","פאוור-בנק (רק בתיק שעולה למטוס!)","מתאם לשקע (תקע ישראלי של 3 פינים לא נכנס)","eSIM או חבילת גלישה"],
+ "🎒 תיק עלייה למטוס":["נוזלים עד 100 מ״ל בשקית שקופה","תרופות קבועות","שפתון ולחות (קר ויבש)","לבדוק משקל ומידות מותרים באתר אל על"],
+ "📲 לפני הטיסה":["להתקין Bolt, Uber ו-Jakdojade ולחבר כרטיס אשראי","להוריד מפת ורשה לשימוש בלי אינטרנט","להוריד פולנית ב-Google Translate","לברר במלון לגבי ארוחת ערב ב-24.12","לקנות כרטיסים ל-Suntago","צ׳ק-אין אונליין לטיסה (נפתח בערך 24 שעות לפני)","צ׳ק-אין אונליין לטיסה חזרה (ב-27.12)"],
+};
+
+/* ---------- Tips ---------- */
+const TIPS = [
+ ["🛍️","איסורי מסחר","חנויות וקניונים סגורים ב-24 עד 27.12. Żabka (פיצוציות קטנות) פתוחות כמעט תמיד, אז שם קונים מים, חטיפים ותרופות פשוטות."],
+ ["💳","תמיד לחייב בזלוטי","כשהמסוף או הכספומט מציעים לחייב בשקלים, לסרב ולבחור PLN. אחרת משלמים שער גרוע. כספומט עדיף של בנק (למשל PKO) ולא Euronet הצהוב."],
+ ["🕐","שעון","בפולין השעה מאחור בשעה אחת מישראל. השקיעה בסביבות 15:30, אז כדאי לצאת מוקדם בבוקר."],
+ ["🍽️","טיפ","במסעדה נהוג להשאיר 10%. אם אומרים למלצר \"Dziękuję\" כשמשלמים במזומן, הוא מבין שלא צריך עודף!"],
+ ["🚰","מים","מי הברז בוורשה ראויים לשתייה."],
+ ["🍺","אלכוהול","הגיל החוקי לשתייה הוא 18, ובברים ובמועדונים עלולים לבקש תעודה מזהה, אז כדאי לקחת דרכון או צילום שלו. שתייה ברחוב אסורה וגוררת קנס. יין חם בשוק שותים בתוך השוק."],
+ ["🚶","הולכי רגל","חוצים רק במעבר חציה וברמזור ירוק, כי המשטרה נותנת קנסות גם לתיירים."],
+ ["🚕","מוניות","להזמין רק דרך Bolt או Uber, או לקחת מונית רשמית מהתחנה. לא לעלות למונית שעוצרת ברחוב או מציעה נסיעה בשדה."],
+ ["👜","כייסים","בשוק חג המולד ובתחבורה הציבורית יש צפיפות, אז כדאי לשמור טלפון וארנק בכיס פנימי."],
+ ["🎟️","תחבורה ציבורית","להחתים את הכרטיס מיד כשעולים. הקנס על נסיעה בלי החתמה הוא כמה מאות זלוטי."],
+ ["🚻","שירותים","שירותים ציבוריים לפעמים בתשלום (2–3 זלוטי). בקניונים ובבתי קפה הם בחינם."],
+ ["🔌","חשמל","שקע אירופאי. מטען רגיל עם שני פינים דקים נכנס, אבל תקע ישראלי עם 3 פינים צריך מתאם."],
+ ["📶","גלישה","כדאי לבדוק מראש חבילת גלישה לחו״ל או eSIM. במלון, בקניונים ובבתי קפה יש Wi-Fi חינם."],
+ ["🧥","קור","בשכבות: ביגוד תרמי, סוודר ומעיל. בפנים מחמם מאוד, אז נוח להוריד שכבה. כפפות שעובדות עם מסך מגע עוזרות מאוד לניווט."],
+ ["📸","תמונות","הכי יפה בעיר העתיקה ב-16:00–17:00, כשהאורות כבר דולקים ועדיין יש קצת אור בשמיים."],
+ ["🥟","מה חייבים לטעום","<b>פיירוגי</b> (כיסונים), <b>ז׳ורק</b> (מרק חמוץ בתוך לחם), <b>ביגוס</b> (תבשיל כרוב ובשר), <b>פלאצקי</b> (לביבות תפוחי אדמה), <b>פונצ׳קי</b> (סופגניות), <b>אוסצ׳יפק</b> (גבינה מעושנת עם ריבת חמוציות, בשוק) ו<b>גז׳נייץ</b> (יין חם)."],
+ ["🎄","מסורת","בערב חג המולד (Wigilia) הפולנים אוכלים בבית עם המשפחה, אז העיר שקטה מאוד. לא להיבהל, זה חלק מהחוויה."],
+];
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const store = {get:(k,d)=>{try{const v=localStorage.getItem("waw_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+               set:(k,v)=>{try{localStorage.setItem("waw_"+k,JSON.stringify(v))}catch(e){}}};
+
+function go(page, sub){
+  $$("section.page").forEach(s=>s.classList.toggle("active", s.id==="p-"+page));
+  $$("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.go===page));
+  if(sub) showSub(sub);
+  if(page==="map") setTimeout(initMap,50);
+  window.scrollTo(0,0);
+}
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.cat){cat=b.dataset.cat;renderPlaces();} go(b.dataset.go, b.dataset.sub); }));
+
+/* ---------- Countdown / next ---------- */
+function plural(n, one, many){return n===1?one:n+" "+many}
+function renderHome(){
+  const now = new Date();
+  let lbl, big, sub;
+  if(now < DEP){
+    const ms = DEP-now, d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5);
+    lbl="עד ההמראה לוורשה"; big = d>0 ? d+" ימים" : h+" שעות"; sub = d>0 ? (h>0?"ועוד "+h+" שעות · ":"")+"24.12 ב-17:30" : "המראה ב-17:30 · טרמינל 3";
+  } else if(now < RET){
+    const dayIdx = DAYS.findIndex(x=>x.id===localDate(now));
+    lbl="אתם בוורשה! 🎄"; big = dayIdx>=0 ? "יום "+(dayIdx+1)+" מתוך 5" : "ורשה"; sub = "טיסה חזרה ב-28.12 ב-10:10";
+  } else {
+    lbl="הטיול הסתיים"; big="❤️"; sub="מקווים שנהניתם!";
+  }
+  $("#cd-lbl").textContent=lbl; $("#cd").textContent=big; $("#cd-sub").textContent=sub;
+
+  // next activity
+  let nxt=null, nd=null;
+  for(const day of DAYS){ for(const e of dayEvents(day)){ if(!e.t) continue;
+    const tz = (day.id==="2026-12-24" && e.t<"19:00") ? "+02:00" : "+01:00";
+    const when = new Date(day.id+"T"+e.t+":00"+tz);
+    if(when > now){ nxt=e; nd=day; break; } } if(nxt) break; }
+  const nc=$("#nextCard");
+  if(nxt){
+    nc.innerHTML = `<div class="muted">הדבר הבא בלו״ז</div><h3>${nxt.h}</h3><div class="time">${nd.tab} · ${nxt.t}</div>`+
+      (nxt.d?`<div class="muted" style="margin-top:4px">${nxt.d}</div>`:"")+
+      (nxt.q?`<a class="btn" href="${MAP(nxt.q)}" target="_blank" rel="noopener">📍 נווט</a>`:"")+
+      ` <button class="btn light" id="toPlan">ללו״ז המלא</button>`;
+    $("#toPlan").onclick=()=>{go("plan"); showDay(nd.id)};
+  } else nc.style.display="none";
+}
+function localDate(d){ // date in Warsaw
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw"}).format(d);
+}
+
+/* ---------- Shared bookings (synced via server) ---------- */
+let SHARED = store.get("shared", []);
+const escH=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- Own schedule changes (saved on this phone, sent by link) ---------- */
+let MINE = store.get("mine", []);   // {id,date,time,icon,title,place,note,u,del}
+let EDITS = store.get("edits", {}); // key -> {t, hide, u}
+const saveMine = ()=>{ store.set("mine", MINE); store.set("edits", EDITS); };
+function dayEvents(day){
+  const base = day.ev.map(e=>{ const k=day.id+"|"+e.h, ed=EDITS[k]||{};
+    if(ed.hide) return null;
+    const t = ed.t!=null ? ed.t : e.t;
+    return Object.assign({}, e, {t, key:k, orig:e.t, moved: ed.t!=null && ed.t!==e.t}); }).filter(Boolean);
+  const mine = MINE.filter(x=>!x.del && x.date===day.id).map(x=>({t:x.time, h:escH(x.icon+" "+x.title),
+    d:escH([x.place,x.note].filter(Boolean).join(" · ")), q:x.place?x.place+" Warszawa":"", mine:x.id}));
+  const sh = SHARED.filter(x=>x.date===day.id).map(x=>({t:x.time, h:escH(x.icon+" "+x.title),
+    d:escH([x.place,x.note].filter(Boolean).join(" · ")), q:x.place?x.place+" Warszawa":"", fixed:1, shared:1}));
+  const all=[...base, ...mine, ...sh];
+  return all.map((e,i)=>[e,i]).sort((a,b)=>((a[0].t||"99")+String(a[1]).padStart(3,"0")).localeCompare((b[0].t||"99")+String(b[1]).padStart(3,"0"))).map(x=>x[0]);
+}
+
+/* ---------- Plan ---------- */
+let curDay=null, shownEvs=[];
+function showDay(id){
+  const day = DAYS.find(d=>d.id===id) || DAYS[0]; curDay=day.id;
+  $$("#dayTabs button").forEach(b=>b.classList.toggle("on", b.dataset.id===day.id));
+  $("#dayHead").innerHTML = `<h2 style="margin-top:6px">${day.title}</h2><p class="muted" style="margin:0 4px 12px">${day.note}</p>`;
+  shownEvs = dayEvents(day);
+  $("#dayBody").innerHTML = shownEvs.map((e,i)=>{
+    const tag = e.mine?' <span class="tag green">✍️ הוספתם</span>' : e.shared?' <span class="tag green">🔗 הזמנה משותפת</span>'
+      : e.moved?' <span class="tag">🕒 שעה עודכנה</span>' : e.fixed?' <span class="tag red">הוזמן / קבוע</span>':"";
+    return `<div class="ev card ${e.fixed||e.mine?"fixed":""}">
+      ${e.shared?"":`<button class="evedit" data-i="${i}" aria-label="עריכה">✏️</button>`}
+      ${e.t?`<div class="time">${e.t}${tag}</div>`:tag}
+      <h3>${e.h}</h3>
+      ${e.d?`<div class="muted">${e.d}</div>`:""}
+      ${e.q?`<a class="btn light" href="${MAP(e.q)}" target="_blank" rel="noopener">📍 נווט</a>`:""}
+    </div>`}).join("");
+  $$("#dayBody .evedit").forEach(b=>b.onclick=()=>openEv(shownEvs[+b.dataset.i]));
+  const hidden = day.ev.filter(e=>(EDITS[day.id+"|"+e.h]||{}).hide);
+  $("#dayHidden").innerHTML = hidden.length ? `<p class="muted small" style="margin:0 4px 8px">הסרתם מהיום הזה ${hidden.length===1?"פריט אחד":hidden.length+" פריטים"}. <button class="btn light" id="unhide">↩️ להחזיר</button></p>` : "";
+  if(hidden.length) $("#unhide").onclick=()=>{ const u=Date.now(); hidden.forEach(e=>{ const k=day.id+"|"+e.h; EDITS[k]=Object.assign({},EDITS[k],{hide:false,u}); }); saveMine(); refreshPlan(); };
+}
+function refreshPlan(){ showDay(curDay); renderHome(); }
+
+const dlg=$("#evDlg"); let editing=null;
+$("#fDate").innerHTML = DAYS.map(d=>`<option value="${d.id}">${d.tab}</option>`).join("");
+function openEv(e){
+  editing=e||null;
+  dlg.classList.toggle("new", !e); dlg.classList.toggle("builtin", !!(e && e.key));
+  const m = e && e.mine ? MINE.find(x=>x.id===e.mine) : null;
+  $("#evDlgTitle").textContent = !e ? "הוספה ללו״ז" : e.key ? "שינוי שעה או מחיקה" : "עריכה";
+  $("#evOrig").innerHTML = e && e.key ? e.h + (e.orig?` · במקור ב-${e.orig}`:"") : "";
+  $("#fDate").value = m ? m.date : curDay; $("#fTime").value = e ? (e.t||"") : "";
+  $("#fIcon").value = m ? m.icon : "📌"; $("#fTitle").value = m ? m.title : "";
+  $("#fPlace").value = m ? m.place||"" : ""; $("#fNote").value = m ? m.note||"" : "";
+  $("#fTitle").required = !(e && e.key);
+  dlg.showModal();
+}
+$("#addEv").onclick=()=>openEv(null);
+dlg.addEventListener("close", ()=>{
+  const act=dlg.returnValue, e=editing, u=Date.now(); dlg.returnValue="";
+  if(!act || act==="cancel") return;
+  const time=$("#fTime").value;
+  if(e && e.key){
+    const ed=Object.assign({}, EDITS[e.key]);
+    if(act==="del") ed.hide=true;
+    else if(act==="reset"){ ed.t=null; ed.hide=false; }
+    else if(act==="save") ed.t = time || null;
+    ed.u=u; EDITS[e.key]=ed;
+  } else if(e && e.mine){
+    const m=MINE.find(x=>x.id===e.mine); if(!m) return;
+    if(act==="del") Object.assign(m,{del:true,u});
+    else if(act==="save") Object.assign(m,{date:$("#fDate").value,time,icon:$("#fIcon").value,title:$("#fTitle").value.trim().slice(0,80),place:$("#fPlace").value.trim().slice(0,80),note:$("#fNote").value.trim().slice(0,200),u});
+  } else if(act==="save"){
+    const title=$("#fTitle").value.trim(); if(!title) return;
+    MINE.push({id:u.toString(36)+Math.random().toString(36).slice(2,6), date:$("#fDate").value, time, icon:$("#fIcon").value,
+      title:title.slice(0,80), place:$("#fPlace").value.trim().slice(0,80), note:$("#fNote").value.trim().slice(0,200), u});
+  }
+  saveMine();
+  if(e && e.mine && act==="save") curDay=$("#fDate").value;
+  else if(!e) curDay=$("#fDate").value;
+  refreshPlan();
+});
+
+/* send / receive changes by link */
+const b64e = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d = str => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g,"+").replace(/_/g,"/")), c=>c.charCodeAt(0)));
+$("#syncSend").onclick=async()=>{
+  if(!MINE.length && !Object.keys(EDITS).length){ alert("עדיין אין שינויים בלו״ז לשלוח."); return; }
+  const url = location.origin+location.pathname+"#sync="+b64e(JSON.stringify({v:1,m:MINE,e:EDITS}));
+  const text = "עדכנתי את הלו״ז של ורשה 🎄 לחצו על הקישור כדי לקבל את השינויים:\n"+url;
+  if(navigator.share){ try{ await navigator.share({text}); return; }catch(err){ if(err && err.name==="AbortError") return; } }
+  location.href = "https://wa.me/?text="+encodeURIComponent(text);
+};
+function importSync(){
+  const m = location.hash.match(/^#sync=([A-Za-z0-9_-]+)$/); if(!m) return;
+  history.replaceState(null, "", location.pathname);
+  let data; try{ data=JSON.parse(b64d(m[1])); }catch(err){ alert("הקישור לא תקין."); return; }
+  if(!data || !Array.isArray(data.m) || typeof data.e!=="object") { alert("הקישור לא תקין."); return; }
+  if(!confirm("לקבל את השינויים בלו״ז מהטלפון השני?")) return;
+  const okDay = d => DAYS.some(x=>x.id===d), okT = t => !t || /^\d\d:\d\d$/.test(t), str=(v,n)=>String(v??"").slice(0,n);
+  let n=0;
+  data.m.slice(0,200).forEach(x=>{
+    if(!x || typeof x.id!=="string" || !okDay(x.date) || !okT(x.time)) return;
+    const it={id:str(x.id,20), date:x.date, time:x.time||"", icon:str(x.icon,4), title:str(x.title,80), place:str(x.place,80), note:str(x.note,200), u:+x.u||0, del:!!x.del};
+    const cur=MINE.find(y=>y.id===it.id);
+    if(!cur){ MINE.push(it); n++; } else if(it.u>(cur.u||0)){ Object.assign(cur,it); n++; }
+  });
+  Object.entries(data.e).slice(0,300).forEach(([k,v])=>{
+    if(!v || typeof k!=="string" || k.length>400 || !okT(v.t)) return;
+    const it={t:v.t||null, hide:!!v.hide, u:+v.u||0};
+    if(!EDITS[k] || it.u>(EDITS[k].u||0)){ EDITS[k]=it; n++; }
+  });
+  saveMine(); go("plan"); refreshPlan();
+  alert(n ? "הלו״ז עודכן ✔" : "אין שינויים חדשים, הלו״ז כבר מעודכן.");
+}
+window.addEventListener("hashchange", importSync);
+$("#dayTabs").innerHTML = DAYS.map(d=>`<button data-id="${d.id}">${d.tab}</button>`).join("");
+$$("#dayTabs button").forEach(b=>b.onclick=()=>showDay(b.dataset.id));
+showDay(DAYS.find(d=>d.id===localDate(new Date()))?.id || DAYS[0].id);
+setTimeout(importSync, 300);
+
+/* ---------- Places ---------- */
+let cat="all";
+function renderPlaces(){
+  $("#filters").innerHTML = Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}">${v}</button>`).join("");
+  $$("#filters button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderPlaces()});
+  $("#placeList").innerHTML = PLACES.filter(p=>cat==="all"||p.c===cat).map(p=>`
+    <div class="card">
+      <h3>${p.n}</h3>
+      <div class="muted small" style="direction:ltr;text-align:right">${p.en}</div>
+      <p style="margin:6px 0">${p.d}</p>
+      ${p.price?`<span class="tag">💰 ${p.price}</span>`:""}
+      ${p.tip?`<div class="muted small" style="margin-top:6px">💡 ${p.tip}</div>`:""}
+      <a class="btn" href="${MAP(p.q)}" target="_blank" rel="noopener">📍 נווט בגוגל מפות</a>
+    </div>`).join("");
+}
+renderPlaces();
+
+/* ---------- More: tabs ---------- */
+function showSub(s){
+  $$("#moreTabs button").forEach(b=>b.classList.toggle("on", b.dataset.sub===s));
+  $$("#p-more .sub").forEach(d=>d.hidden = d.id!=="s-"+s);
+}
+$$("#moreTabs button").forEach(b=>b.onclick=()=>showSub(b.dataset.sub));
+
+/* ---------- Converter ---------- */
+const rateIn=$("#rate"), pln=$("#pln"), ils=$("#ils");
+rateIn.value = store.get("rate", 0.9);
+const fmt = n => isFinite(n) ? (Math.round(n*100)/100).toString() : "";
+function fromPln(){ ils.value = fmt(pln.value*rateIn.value); renderPrices(); }
+function fromIls(){ pln.value = fmt(ils.value/rateIn.value); }
+pln.oninput=fromPln; ils.oninput=fromIls;
+rateIn.oninput=()=>{store.set("rate", +rateIn.value); fromPln();};
+const PRICES=[["קפה",15],["פונצ׳קי",8],["יין חם בשוק",20],["ארוחה בפיירוגי",50],["נסיעת Bolt בעיר",30],["Bolt מהשדה",50],["כרטיס תחבורה ל-75 דקות",4.4]];
+function renderPrices(){ $("#priceTbl").innerHTML = PRICES.map(([n,p])=>`<tr><td>${n}</td><td>${p} זלוטי ≈ <b>${fmt(p*rateIn.value)} ₪</b></td></tr>`).join(""); }
+fromPln();
+
+/* ---------- Tips render ---------- */
+$("#tipList").innerHTML = TIPS.map(([i,h,t])=>`<div class="card tip"><span class="i">${i}</span><div><h3>${h}</h3><p>${t}</p></div></div>`).join("");
+
+/* ---------- Phrases ---------- */
+let PHRFLAT=[];
+$("#phrList").innerHTML = Object.entries(PHR).map(([g,arr])=>`<div class="card"><h3>${g}</h3>`+arr.map(([pl,tr,he])=>{
+  const i=PHRFLAT.push([pl,he])-1;
+  return `<div class="ph"><button class="say" data-i="${i}" aria-label="השמע">🔊</button><button class="say slow" data-i="${i}" data-slow="1" aria-label="השמע לאט">🐢</button>
+    <div class="txt" data-i="${i}"><div class="pl">${pl}</div><div class="tr"><b>${tr}</b></div><div class="he">${he}</div></div></div>`}).join("")+`</div>`).join("");
+
+/* ---------- Polish speech ---------- */
+let plVoice=null;
+function pickVoice(){ if(!("speechSynthesis" in window)) return;
+  const vs=speechSynthesis.getVoices(); plVoice = vs.find(v=>/^pl/i.test(v.lang) && /google/i.test(v.name)) || vs.find(v=>/^pl/i.test(v.lang)) || null;
+  if(vs.length) $("#voiceWarn").hidden = !!plVoice; }
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function speak(text, slow, btn){
+  if(!("speechSynthesis" in window)){ alert("הדפדפן לא תומך בהשמעה. כדאי לפתוח את האפליקציה ב-Chrome."); return; }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/…/g,"")); u.lang="pl-PL"; if(plVoice) u.voice=plVoice; u.rate = slow?0.6:0.95;
+  $$(".say.playing").forEach(b=>b.classList.remove("playing"));
+  if(btn){ btn.classList.add("playing"); u.onend=u.onerror=()=>btn.classList.remove("playing"); }
+  speechSynthesis.speak(u);
+}
+$$("#phrList .say").forEach(b=>b.onclick=()=>speak(PHRFLAT[b.dataset.i][0], !!b.dataset.slow, b));
+$$("#phrList .txt").forEach(t=>t.onclick=()=>{const [pl,he]=PHRFLAT[t.dataset.i]; $("#showPl").textContent=pl; $("#showHe").textContent=he; $("#show").classList.add("on");});
+$("#showClose").onclick=()=>$("#show").classList.remove("on");
+$("#showSay").onclick=e=>speak($("#showPl").textContent,false,e.currentTarget);
+$("#plBtn").onclick=e=>{const t=$("#plText").value.trim(); if(t) speak(t,false,e.currentTarget);};
+$("#trBtn").onclick=()=>{const t=$("#heText").value.trim(); window.open("https://translate.google.com/?sl=iw&tl=pl&op=translate&text="+encodeURIComponent(t),"_blank","noopener");};
+
+/* ---------- Packing ---------- */
+let packed = store.get("pack", {});
+function renderPack(){
+  let i=0;
+  $("#packList").innerHTML = Object.entries(PACK).map(([g,items])=>`<div class="card chk"><h3>${g}</h3>`+
+    items.map(it=>{const k="k"+(i++);return `<label><input type="checkbox" data-k="${k}" ${packed[k]?"checked":""}><span>${it}</span></label>`}).join("")+`</div>`).join("");
+  $$("#packList input").forEach(c=>c.onchange=()=>{packed[c.dataset.k]=c.checked;store.set("pack",packed);packProgress()});
+  packProgress();
+}
+function packProgress(){
+  const all=$$("#packList input"), done=all.filter(c=>c.checked).length;
+  $("#packTxt").textContent = `ארזתם ${done} מתוך ${all.length}`;
+  $("#packBar").style.width = (all.length?done/all.length*100:0)+"%";
+}
+$("#packReset").onclick=()=>{ if(confirm("לאפס את כל הסימונים?")){packed={};store.set("pack",packed);renderPack();} };
+renderPack();
+
+/* ---------- Expenses ---------- */
+const ECATS=[["food","🍽️","אוכל"],["drink","🍺","שתייה ובילוי"],["coffee","☕","קפה ומתוקים"],["ride","🚕","תחבורה"],["fun","🎟️","אטרקציות"],["spa","💦","ספא"],["shop","🛍️","קניות"],["other","📦","אחר"]];
+let exps=store.get("exps",[]), eCur="PLN", eCat="food", eWho="אבא";
+const expEur=$("#expEur"); expEur.value=store.get("eur",3.9);
+expEur.oninput=()=>{store.set("eur",+expEur.value);renderExp();};
+const expBudget=$("#expBudget"); expBudget.value=store.get("budget","");
+expBudget.oninput=()=>{store.set("budget",expBudget.value);renderExp();};
+function toIls(e){ const r=+rateIn.value||0.9; return e.cur==="ILS"?e.amt : e.cur==="EUR"? e.amt*(+expEur.value||3.9) : e.amt*r; }
+function toPln(e){ return toIls(e)/(+rateIn.value||0.9); }
+const nf=n=>Math.round(n).toLocaleString("he-IL");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const curSym={PLN:"zł",ILS:"₪",EUR:"€"};
+$("#expCats").innerHTML=ECATS.map(([k,i,n])=>`<button data-k="${k}" class="${k===eCat?"on":""}">${i} ${n}</button>`).join("");
+$$("#expCats button").forEach(b=>b.onclick=()=>{eCat=b.dataset.k;$$("#expCats button").forEach(x=>x.classList.toggle("on",x===b));});
+$$("#expCur button").forEach(b=>b.onclick=()=>{eCur=b.dataset.c;$$("#expCur button").forEach(x=>x.classList.toggle("on",x===b));});
+$$("#expWho button").forEach(b=>b.onclick=()=>{eWho=b.dataset.w;$$("#expWho button").forEach(x=>x.classList.toggle("on",x===b));});
+$("#expAdd").onclick=()=>{
+  const amt=parseFloat($("#expAmt").value); if(!(amt>0)){ $("#expAmt").focus(); return; }
+  exps.unshift({id:Date.now(),amt,cur:eCur,cat:eCat,who:eWho,note:$("#expNote").value.trim(),t:new Date().toISOString()});
+  store.set("exps",exps); $("#expAmt").value=""; $("#expNote").value=""; renderExp();
+};
+function dayLabel(iso){ return new Intl.DateTimeFormat("he-IL",{timeZone:"Europe/Warsaw",weekday:"short",day:"numeric",month:"numeric"}).format(new Date(iso)); }
+function renderExp(){
+  const tot=exps.reduce((a,e)=>a+toIls(e),0);
+  $("#expTotIls").textContent=nf(tot)+" ₪"; $("#expTotPln").textContent="≈ "+nf(tot/(+rateIn.value||0.9))+" zł";
+  $("#homeSpent").textContent=nf(tot)+" ₪";
+  const b=+expBudget.value;
+  $("#budgetBox").innerHTML = b>0 ? `<div class="muted small">תקציב: ${nf(b)} ₪ · נשאר: <b style="color:${tot>b?"var(--red)":"var(--green)"}">${nf(b-tot)} ₪</b></div><div class="bar"><div style="width:${Math.min(100,tot/b*100)}%;background:${tot>b?"var(--red)":"var(--green)"}"></div></div>` : "";
+  if(!exps.length){ ["#expByCat","#expByDay","#expList"].forEach(id=>$(id).innerHTML="עוד אין הוצאות"); return; }
+  const bc={}; exps.forEach(e=>bc[e.cat]=(bc[e.cat]||0)+toIls(e));
+  const mx=Math.max(...Object.values(bc));
+  $("#expByCat").innerHTML=ECATS.filter(c=>bc[c[0]]).sort((a,b)=>bc[b[0]]-bc[a[0]]).map(([k,i,n])=>`<div style="margin:6px 0;color:var(--ink)"><div style="display:flex;justify-content:space-between"><span>${i} ${n}</span><b>${nf(bc[k])} ₪</b></div><div class="bar"><div style="width:${bc[k]/mx*100}%"></div></div></div>`).join("");
+  const bd={}; exps.forEach(e=>{const d=dayLabel(e.t); bd[d]=(bd[d]||0)+toIls(e);});
+  $("#expByDay").innerHTML=Object.entries(bd).reverse().map(([d,v])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;color:var(--ink)"><span>${d}</span><b>${nf(v)} ₪</b></div>`).join("");
+  const bw={}; exps.forEach(e=>bw[e.who||"משותף"]=(bw[e.who||"משותף"]||0)+toIls(e));
+  $("#expByDay").innerHTML+=`<div class="muted small" style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px">מי שילם: `+Object.entries(bw).map(([w,v])=>`${w} ${nf(v)} ₪`).join(" · ")+`</div>`;
+  $("#expList").innerHTML=exps.map(e=>{const c=ECATS.find(x=>x[0]===e.cat)||ECATS[7];
+    return `<div class="exp-row"><span class="ic">${c[1]}</span><div class="mid"><div style="color:var(--ink)">${e.note?esc(e.note):c[2]}</div><div class="muted small">${dayLabel(e.t)} · ${esc(e.who||"")}</div></div>
+    <div class="amt">${e.amt} ${curSym[e.cur]}<div class="muted small">${nf(toIls(e))} ₪</div></div><button class="del" data-id="${e.id}" aria-label="מחיקה">✕</button></div>`}).join("");
+  $$("#expList .del").forEach(b=>b.onclick=()=>{ if(confirm("למחוק את ההוצאה?")){ exps=exps.filter(e=>e.id!=b.dataset.id); store.set("exps",exps); renderExp(); }});
+}
+$("#expClear").onclick=()=>{ if(exps.length && confirm("למחוק את כל ההוצאות? אי אפשר לשחזר.")){ exps=[]; store.set("exps",exps); renderExp(); }};
+$("#expExport").onclick=()=>{
+  const tot=exps.reduce((a,e)=>a+toIls(e),0);
+  const bc={}; exps.forEach(e=>bc[e.cat]=(bc[e.cat]||0)+toIls(e));
+  const txt="💰 הוצאות ורשה 2026\nסה״כ: "+nf(tot)+" ₪\n"+ECATS.filter(c=>bc[c[0]]).map(([k,i,n])=>i+" "+n+": "+nf(bc[k])+" ₪").join("\n");
+  if(navigator.share) navigator.share({text:txt}).catch(()=>{}); else window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
+};
+rateIn.addEventListener("input",renderExp);
+renderExp();
+
+const MAPDATA = {"GEO": {"שוק חג המולד בעיר העתיקה": [52.24977, 21.01252], "החלקה על הקרח בעיר העתיקה": [52.25012, 21.01202], "כיכר הטירה המלכותית": [52.24787, 21.01374], "הדרך המלכותית": [52.23954, 21.01702], "ארמון התרבות והמדע": [52.23177, 21.0058], "פאווילוני": [52.23325, 21.02119], "Pijalnia Wódki i Piwa": [52.23227, 21.01989], "Woda Ognista": [52.22619, 21.02128], "Plac Zbawiciela": [52.21972, 21.01758], "Bar Studio": [52.23117, 21.0066], "Smolna": [52.23278, 21.02152], "Plan B": [52.22002, 21.01882], "Kufle i Kapsle": [52.22902, 21.01488], "Cuda na Kiju": [52.23104, 21.02281], "Hard Rock Cafe": [52.23024, 21.00391], "Pardon, To Tu": [52.23608, 21.00262], "Level 27": [52.22481, 20.99131], "The Roof Sky Bar": [52.22923, 20.9845], "Opera Club": [52.24333, 21.01075], "רחוב Mazowiecka": [52.23712, 21.01366], "Proxima": [52.21263, 20.98719], "Hydrozagadka": [52.25916, 21.03638], "Suntago Wodny Świat": [51.98782, 20.45865], "פארק Łazienki המלכותי": [52.21262, 21.03395], "הטירה המלכותית": [52.2479, 21.01528], "מוזיאון POLIN": [52.24937, 20.99316], "Beef and Pepper Steak House": [52.22745, 21.00832], "Whiskey in the Jar": [52.22318, 21.01518], "Der Elefant": [52.24178, 21.00344], "Zapiecek": [52.2485, 21.01319], "Stary Dom": [52.19578, 21.02377], "Hala Koszyki": [52.22222, 21.01102], "Café Blikle": [52.23379, 21.01831], "E. Wedel – בית השוקולד": [52.23334, 21.01482], "Złote Tarasy": [52.23007, 21.00244], "דיוטי פרי בשדה שופן": [52.16307, 20.97081]}, "HOTEL": [52.22761, 21.00426], "AIRPORT": [52.16307, 20.97081], "M1": [["Kabaty", 52.13208, 21.06507], ["Natolin", 52.1411, 21.05644], ["Imielin", 52.1493, 21.04611], ["Stokłosy", 52.15608, 21.03472], ["Ursynów", 52.1621, 21.0281], ["Służew", 52.17276, 21.02629], ["Wilanowska", 52.18182, 21.02315], ["Wierzbno", 52.18987, 21.0168], ["Racławicka", 52.19886, 21.01223], ["Pole Mokotowskie", 52.2088, 21.0081], ["Politechnika", 52.21866, 21.0153], ["Centrum", 52.23101, 21.01019], ["Świętokrzyska", 52.2351, 21.0079], ["Ratusz Arsenał", 52.24522, 21.00088], ["Dworzec Gdański", 52.25806, 20.99419], ["Plac Wilsona", 52.26926, 20.9845], ["Marymont", 52.27158, 20.97194], ["Słodowiec", 52.27683, 20.96013], ["Stare Bielany", 52.28183, 20.94935], ["Wawrzyszew", 52.2862, 20.9391], ["Młociny", 52.2905, 20.93]], "M2": [["Bemowo", 52.24211, 20.91256], ["Ulrychów", 52.24033, 20.92987], ["Księcia Janusza", 52.23918, 20.94438], ["Młynów", 52.23766, 20.9601], ["Płocka", 52.23245, 20.96638], ["Rondo Daszyńskiego", 52.23008, 20.98289], ["Rondo ONZ", 52.23307, 20.9981], ["Świętokrzyska", 52.2351, 21.0079], ["Nowy Świat-Uniwersytet", 52.23682, 21.01682], ["Centrum Nauki Kopernik", 52.24178, 21.0286], ["Stadion Narodowy", 52.23977, 21.04544], ["Dworzec Wileński", 52.25378, 21.0358], ["Szwedzka", 52.26347, 21.04552], ["Targówek Mieszkaniowy", 52.26925, 21.05137], ["Trocka", 52.2751, 21.05506], ["Zacisze", 52.28375, 21.06215], ["Kondratowicza", 52.29208, 21.04869], ["Bródno", 52.29228, 21.03226]], "SKM": [["Lotnisko Chopina", 52.16963, 20.97533], ["Służewiec", 52.18075, 20.98704], ["Rakowiec", 52.19678, 20.96618], ["Warszawa Zachodnia", 52.22016, 20.96517], ["Ochota", 52.22583, 20.99084], ["Śródmieście", 52.2294, 21.00759]]};
+/* ---------- Map ---------- */
+const MCOL={xmas:["#c1121f","🎄"],night:["#7b2cbf","🍸"],spa:["#0096c7","💦"],sight:["#8d5524","🏛️"],food:["#e85d04","🍽️"],sweet:["#d63384","☕"],shop:["#2a9d8f","🛍️"]};
+let LMAP=null, mLayers={}, mTile=null, mStyle=0, mLines=null, mCat="all";
+const STYLES=[
+ {name:"🗺️ מפה מפורטת", url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png", o:{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}},
+ {name:"🚋 תחבורה ציבורית (כל הקווים)", url:"https://tile.memomaps.de/tilegen/{z}/{x}/{y}.png", o:{maxZoom:18,attribution:'&copy; OpenStreetMap contributors, ÖPNVKarte (memomaps.de)'}},
+ {name:"✨ נקייה", url:"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", o:{maxZoom:19,subdomains:"abcd",attribution:'&copy; OpenStreetMap &copy; CARTO'}},
+ {name:"🌙 לילה", url:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", o:{maxZoom:19,subdomains:"abcd",attribution:'&copy; OpenStreetMap &copy; CARTO'}},
+];
+function pinIcon(col,emo,cls){return L.divIcon({className:"",html:`<div class="pin ${cls||""}" style="--c:${col}"><span>${emo}</span></div>`,iconSize:cls&&cls.includes("big")?[44,44]:[34,34],iconAnchor:cls&&cls.includes("big")?[22,44]:[17,34],popupAnchor:[0,-34]});}
+function initMap(){
+  if(typeof L==="undefined"){ $("#map").innerHTML='<p style="padding:20px;text-align:center">המפה צריכה חיבור לאינטרנט 🙂</p>'; return; }
+  if(LMAP){ LMAP.invalidateSize(); return; }
+  LMAP=L.map("map",{zoomControl:false,attributionControl:true}).setView(MAPDATA.HOTEL,14);
+  L.control.zoom({position:"topright"}).addTo(LMAP); LMAP.zoomControl=null;
+  mTile=L.tileLayer(STYLES[0].url,STYLES[0].o).addTo(LMAP);
+  LMAP.setMaxZoom(19);
+  // transit lines
+  mLines=L.layerGroup().addTo(LMAP);
+  const line=(arr,col,dash)=>{
+    L.polyline(arr.map(x=>[x[1],x[2]]),{color:"#fff",weight:9,opacity:.8}).addTo(mLines);
+    L.polyline(arr.map(x=>[x[1],x[2]]),{color:col,weight:5,opacity:.95,dashArray:dash||null}).addTo(mLines);
+    arr.forEach(x=>L.circleMarker([x[1],x[2]],{radius:5,color:col,weight:3,fillColor:"#fff",fillOpacity:1})
+      .bindTooltip(x[0],{direction:"top",className:"st-tip"}).addTo(mLines));
+  };
+  line(MAPDATA.SKM,"#f39200","8 6"); line(MAPDATA.M1,"#0072bc"); line(MAPDATA.M2,"#e30613");
+  // places
+  Object.keys(MCOL).forEach(c=>mLayers[c]=L.layerGroup().addTo(LMAP));
+  PLACES.forEach(pl=>{
+    const ll=MAPDATA.GEO[pl.n]; if(!ll) return;
+    const [col,emo]=MCOL[pl.c]; const booked=(pl.en||"").includes("ההזמנה שלכם");
+    L.marker(ll,{icon:pinIcon(col,emo,booked?"booked":""),zIndexOffset:booked?500:0})
+     .bindTooltip(pl.n,{permanent:true,direction:"bottom",offset:[0,2],className:"pl-lbl"}).bindPopup(
+      `<h3>${pl.n}</h3><div class="muted small" style="direction:ltr;text-align:right">${pl.en||""}</div><p>${pl.d}</p>`+
+      (pl.price?`<div class="small">💰 ${pl.price}</div>`:"")+`<a class="btn" href="${MAP(pl.q)}" target="_blank" rel="noopener">📍 נווט</a>`,{maxWidth:260}
+    ).addTo(mLayers[pl.c]);
+  });
+  L.marker(MAPDATA.HOTEL,{icon:pinIcon("#b8860b","🏨","big booked"),zIndexOffset:1000}).bindPopup(`<h3>🏨 המלון שלכם</h3><p>Warsaw Presidential Hotel<br>Al. Jerozolimskie 65/79</p><a class="btn" href="${MAP("Warsaw Presidential Hotel Al. Jerozolimskie 65/79")}" target="_blank" rel="noopener">📍 נווט למלון</a>`).addTo(LMAP);
+  L.marker(MAPDATA.AIRPORT,{icon:pinIcon("#14213d","✈️","big"),zIndexOffset:900}).bindPopup(`<h3>✈️ שדה התעופה שופן</h3><p>נחיתה 24.12 ב-20:35 · המראה 28.12 ב-10:10</p>`).addTo(LMAP);
+  // chips
+  const chips=[["all","הכל"],...Object.entries(CATS).filter(([k])=>k!=="all")];
+  $("#mapChips").innerHTML=chips.map(([k,v])=>`<button data-c="${k}" class="${k==="all"?"on":""}">${v}</button>`).join("")+`<button data-lines="1" class="on">🚇 קווים</button>`;
+  $$("#mapChips button[data-c]").forEach(b=>b.onclick=()=>{
+    mCat=b.dataset.c; $$("#mapChips button[data-c]").forEach(x=>x.classList.toggle("on",x===b));
+    Object.entries(mLayers).forEach(([c,lg])=>{ const show=mCat==="all"||mCat===c; show?lg.addTo(LMAP):LMAP.removeLayer(lg); });
+    const pts=PLACES.filter(pl=>MAPDATA.GEO[pl.n]&&(mCat==="all"?pl.c!=="spa":pl.c===mCat)).map(pl=>MAPDATA.GEO[pl.n]);
+    if(pts.length) LMAP.fitBounds(L.latLngBounds([...pts,MAPDATA.HOTEL]).pad(0.15),{maxZoom:16});
+  });
+  $("#mapChips button[data-lines]").onclick=e=>{ const b=e.currentTarget; b.classList.toggle("on");
+    if(b.classList.contains("on")){ mLines.addTo(LMAP); $("#mLegend").style.display=""; } else { LMAP.removeLayer(mLines); $("#mLegend").style.display="none"; } };
+  $("#mHotel").onclick=()=>LMAP.setView(MAPDATA.HOTEL,15);
+  $("#mTheme").onclick=()=>{ mStyle=(mStyle+1)%STYLES.length; const st=STYLES[mStyle];
+    LMAP.removeLayer(mTile); mTile=L.tileLayer(st.url,st.o).addTo(LMAP); mTile.bringToBack();
+    $("#mStyleName").textContent=st.name; $("#mStyleName").style.opacity=1;
+    if(st.name.includes("תחבורה")){ const b=$("#mapChips button[data-lines]"); if(b.classList.contains("on")) b.click(); } };
+  // place names appear when zoomed in
+  const lbl=()=>$("#map").classList.toggle("hide-lbl", LMAP.getZoom()<16);
+  LMAP.on("zoomend",lbl); lbl();
+  let meMk=null;
+  $("#mLocate").onclick=()=>{ if(!navigator.geolocation) return alert("אין גישה למיקום");
+    navigator.geolocation.getCurrentPosition(pos=>{ const ll=[pos.coords.latitude,pos.coords.longitude];
+      if(meMk) meMk.setLatLng(ll); else meMk=L.circleMarker(ll,{radius:9,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).bindTooltip("אתם כאן").addTo(LMAP);
+      LMAP.setView(ll,16); },()=>alert("לא הצלחנו לקבל מיקום. צריך לאשר הרשאת מיקום."),{enableHighAccuracy:true,timeout:10000}); };
+  // initial view: city center places
+  LMAP.setView([52.2375,21.0105],14);
+}
+
+/* ---------- Booking codes (local only) ---------- */
+["flight","hotel","ins","insphone"].forEach(k=>{const el=$("#code-"+k); el.value=store.get("code_"+k,""); el.oninput=()=>store.set("code_"+k, el.value);});
+
+renderHome(); setInterval(renderHome, 60000);
+
+/* ---------- Move host badge (e.g. "Powered by Netlify") out of the way ---------- */
+(function(){
+  const foot=document.createElement("div"); foot.id="hostFoot";
+  foot.style.cssText="display:flex;justify-content:center;padding:18px 0 8px";
+  $("main").appendChild(foot);
+  const mine=new Set([$("nav"),$("header"),$("#snow"),$("main"),$("#show"),foot]);
+  function fix(){
+    for(const el of [...document.body.children]){
+      if(mine.has(el) || el.tagName==="SCRIPT" || el.tagName==="STYLE") continue;
+      const cs=getComputedStyle(el);
+      if(cs.position==="fixed" || cs.position==="sticky"){
+        el.style.setProperty("position","static","important");
+        ["top","bottom","left","right","inset","transform"].forEach(k=>el.style.removeProperty(k));
+        el.style.setProperty("margin","0 auto","important");
+        el.style.setProperty("z-index","auto","important");
+        foot.appendChild(el);
+      }
+    }
+  }
+  fix(); new MutationObserver(fix).observe(document.body,{childList:true});
+  setTimeout(fix,1500); setTimeout(fix,4000);
+})();
+
+/* ---------- Snow ---------- */
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c=$("#snow"), x=c.getContext("2d"); let W,H,f=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  size(); addEventListener("resize",size);
+  for(let i=0;i<45;i++) f.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.5,s:.3+Math.random()*.8,w:Math.random()*6});
+  (function tick(){
+    x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)"; x.shadowColor="rgba(150,170,200,.6)"; x.shadowBlur=3;
+    for(const p of f){ p.y+=p.s; p.w+=.01; p.x+=Math.sin(p.w)*.4; if(p.y>H){p.y=-5;p.x=Math.random()*W;}
+      x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* ---------- Shared bookings UI ---------- */
+(function(){
+  return; // shared bookings switched off (needs a server); code kept for later
+  const API="/api/bookings";
+  const hashPin = (location.hash.match(/pin=([^&]+)/)||[])[1];
+  if(hashPin){ store.set("pin", decodeURIComponent(hashPin)); history.replaceState(null,"",location.pathname+location.search); }
+  let pin = store.get("pin",""), lastOk = store.get("sharedAt",0), busy=false;
+  const SHICONS=[["🧘","ספורט"],["🍽️","אוכל"],["🎟️","אטרקציה"],["💆","ספא"],["🚕","הסעה"],["🍸","בילוי"],["🛍️","קניות"],["📌","אחר"]];
+  let shIcon="🧘", shBy=store.get("me","");
+  $("#shIcons").innerHTML=SHICONS.map(([i,n])=>`<button data-i="${i}" class="${i===shIcon?"on":""}">${i} ${n}</button>`).join("");
+  $$("#shIcons button").forEach(b=>b.onclick=()=>{shIcon=b.dataset.i;$$("#shIcons button").forEach(x=>x.classList.toggle("on",x===b));});
+  $$("#shBy button").forEach(b=>{ b.classList.toggle("on",b.dataset.w===shBy); b.onclick=()=>{shBy=b.dataset.w;store.set("me",shBy);$$("#shBy button").forEach(x=>x.classList.toggle("on",x===b));}; });
+  $("#shDate").innerHTML=DAYS.map(d=>`<option value="${d.id}">${d.tab}</option>`).join("");
+  const today=DAYS.find(d=>d.id===localDate(new Date())); if(today) $("#shDate").value=today.id;
+
+  function showPinCard(msg){ $("#shPinCard").hidden=false; $("#shMain").hidden=true; $("#shPinErr").textContent=msg||""; }
+  function ago(){ if(!lastOk) return "עוד לא סונכרן"; const m=Math.round((Date.now()-lastOk)/60000); return m<1?"מסונכרן ✓ עכשיו":`מסונכרן ✓ לפני ${m} דק׳`; }
+  function render(){
+    $("#shStatus").textContent = (navigator.onLine?"":"📴 בלי אינטרנט · ") + ago();
+    const items=[...SHARED].sort((a,b)=>(a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99")));
+    $("#shList").innerHTML = items.length ? items.map(x=>{const d=DAYS.find(z=>z.id===x.date);
+      return `<div class="card" style="border-right:4px solid var(--green)"><div class="time">${d?d.tab:x.date}${x.time?" · "+escH(x.time):""}</div>
+      <h3>${escH(x.icon)} ${escH(x.title)}</h3>${x.place?`<div class="muted">📍 ${escH(x.place)}</div>`:""}${x.note?`<div class="muted">📝 ${escH(x.note)}</div>`:""}
+      ${x.by?`<div class="muted small">הוסיף/ה: ${escH(x.by)}</div>`:""}
+      ${x.place?`<a class="btn light" href="${MAP(x.place+" Warszawa")}" target="_blank" rel="noopener">📍 נווט</a>`:""}
+      <button class="btn light sh-del" data-id="${escH(x.id)}">🗑️ מחיקה</button></div>`}).join("")
+      : `<div class="card muted">עוד אין הזמנות משותפות. מוסיפים כאן למטה, וההזמנה מופיעה אצל שניכם וגם בלו״ז.</div>`;
+    $$(".sh-del").forEach(b=>b.onclick=()=>{ if(confirm("למחוק את ההזמנה אצל שניכם?")) call("DELETE",null,"?id="+encodeURIComponent(b.dataset.id)); });
+    showDay(($("#dayTabs button.on")||{}).dataset?.id || DAYS[0].id); renderHome();
+  }
+  async function call(method, body, qs){
+    if(!pin){ showPinCard(); return false; }
+    try{
+      busy=true;
+      const r=await fetch(API+(qs||""),{method,headers:{"x-trip-pin":pin,"content-type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+      if(r.status===401){ store.set("pin",""); pin=""; showPinCard("הקוד לא נכון. נסו שוב."); return false; }
+      const j=await r.json(); if(!r.ok){ $("#shErr").textContent="שגיאה: "+(j.error||r.status); return false; }
+      SHARED=j.items||[]; store.set("shared",SHARED); lastOk=Date.now(); store.set("sharedAt",lastOk);
+      $("#shPinCard").hidden=true; $("#shMain").hidden=false; $("#shErr").textContent=""; render(); return true;
+    }catch(e){ $("#shStatus").textContent="📴 אין חיבור. מוצגת הגרסה האחרונה ששמורה בטלפון"; if(method!=="GET") $("#shErr").textContent="אין חיבור לאינטרנט. ההזמנה לא נשמרה, נסו שוב כשיש קליטה."; return false; }
+    finally{ busy=false; }
+  }
+  $("#shPinSave").onclick=()=>{ const v=$("#shPinIn").value.trim(); if(!v) return; pin=v; store.set("pin",v); call("GET"); };
+  $("#shRefresh").onclick=()=>call("GET");
+  $("#shAdd").onclick=async()=>{
+    const title=$("#shTitle").value.trim(); if(!title){ $("#shErr").textContent="צריך לכתוב מה ההזמנה"; return; }
+    if(!shBy){ $("#shErr").textContent="בחרו מי מוסיף (אבא או בת)"; return; }
+    const ok=await call("POST",{title,date:$("#shDate").value,time:$("#shTime").value,place:$("#shPlace").value.trim(),note:$("#shNote").value.trim(),icon:shIcon,by:shBy});
+    if(ok){ ["#shTitle","#shTime","#shPlace","#shNote"].forEach(i=>$(i).value=""); }
+  };
+  $("#shShareLink").onclick=()=>{
+    const url=location.origin+location.pathname+"#pin="+encodeURIComponent(pin);
+    const txt="🎄 האפליקציה לוורשה עם ההזמנות המשותפות שלנו:\n"+url+"\n(הקישור כולל את קוד הטיול. לא להעביר לאחרים)";
+    if(navigator.share) navigator.share({text:txt}).catch(()=>{}); else window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
+  };
+  if(pin){ $("#shMain").hidden=false; render(); call("GET"); } else { showPinCard(); render(); $("#shPinCard").hidden=false; $("#shMain").hidden=true; }
+  setInterval(()=>{ if(pin && document.visibilityState==="visible" && !busy) call("GET"); }, 30000);
+  document.addEventListener("visibilitychange",()=>{ if(pin && document.visibilityState==="visible") call("GET"); });
+  addEventListener("online",()=>pin&&call("GET"));
+})();
+
+/* ---------- Offline ---------- */
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
+</script>
+</body>
+</html>
