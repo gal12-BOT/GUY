@@ -62,6 +62,18 @@ h3{font-size:16px;margin:0 0 4px}
 .tl{position:relative;padding-right:18px}
 .tl:before{content:"";position:absolute;right:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .ev{position:relative;margin-bottom:12px}
+.evedit{position:absolute;top:8px;left:8px;border:0;background:#0000000d;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#evDlg{border:0;border-radius:16px;padding:16px;width:min(92vw,420px);direction:rtl;background:var(--card,#fff);color:var(--ink,#222)}
+#evDlg::backdrop{background:#0008}
+#evDlg h3{margin:0 0 8px}
+.fld{display:block;margin:8px 0;font-size:14px}
+.fld input,.fld select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid #ccc;border-radius:10px;font:inherit;background:#fff;color:#222}
+.dlg-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn.red{background:#b3121f;color:#fff}
+#evDlg.builtin .only-mine{display:none}
+#evDlg:not(.builtin) #fReset{display:none}
+#evDlg.new #fDel{display:none}
 .ev:before{content:"";position:absolute;right:-19px;top:16px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6 0 2px,var(--gold) 3px);border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 0 6px var(--gold)}
 .tl:before{background:repeating-linear-gradient(var(--green) 0 6px,var(--line) 6px 10px)}
 .ev.fixed:before{background:radial-gradient(circle at 35% 35%,#fff6 0 2px,var(--red) 3px);box-shadow:0 0 0 1px var(--line),0 0 6px var(--red)}
@@ -193,7 +205,34 @@ a{color:var(--navy)}
   <div class="days" id="dayTabs"></div>
   <div id="dayHead"></div>
   <div class="tl" id="dayBody"></div>
+  <div id="dayHidden"></div>
+  <div class="plan-actions">
+    <button class="btn" id="addEv">➕ הוספה ללו״ז</button>
+    <button class="btn light" id="syncSend">📤 שליחת השינויים לטלפון השני</button>
+  </div>
+  <p class="muted small" style="margin:6px 4px 0">כל שינוי נשמר בטלפון הזה. כדי שגם בטלפון השני יראו אותו, לוחצים על "שליחת השינויים", שולחים בוואטסאפ, ובטלפון השני פותחים את הקישור.</p>
 </section>
+
+<dialog id="evDlg">
+  <form method="dialog" id="evForm">
+    <h3 id="evDlgTitle">הוספה ללו״ז</h3>
+    <div id="evOrig" class="muted small"></div>
+    <label class="fld only-mine">יום<select id="fDate"></select></label>
+    <label class="fld">שעה<input type="time" id="fTime"></label>
+    <label class="fld only-mine">סוג<select id="fIcon">
+      <option>📌</option><option>🍽️</option><option>☕</option><option>🍸</option><option>🧘</option><option>🛍️</option><option>🏛️</option><option>🎄</option><option>🚕</option><option>💦</option><option>🎉</option>
+    </select></label>
+    <label class="fld only-mine">מה עושים<input id="fTitle" maxlength="80" placeholder="למשל: שיעור פילאטיס"></label>
+    <label class="fld only-mine">איפה (לא חובה)<input id="fPlace" maxlength="80" placeholder="שם המקום או כתובת"></label>
+    <label class="fld only-mine">הערה (לא חובה)<input id="fNote" maxlength="200"></label>
+    <div class="dlg-btns">
+      <button class="btn" value="save" id="fSave">שמירה</button>
+      <button class="btn light" value="cancel" formnovalidate>ביטול</button>
+      <button class="btn red" value="del" id="fDel" formnovalidate>🗑️ מחיקה מהלו״ז</button>
+      <button class="btn light" value="reset" id="fReset" formnovalidate>↩️ לשעה המקורית</button>
+    </div>
+  </form>
+</dialog>
 
 <!-- ===== PLACES ===== -->
 <section class="page" id="p-places">
@@ -767,29 +806,124 @@ function localDate(d){ // date in Warsaw
 /* ---------- Shared bookings (synced via server) ---------- */
 let SHARED = store.get("shared", []);
 const escH=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- Own schedule changes (saved on this phone, sent by link) ---------- */
+let MINE = store.get("mine", []);   // {id,date,time,icon,title,place,note,u,del}
+let EDITS = store.get("edits", {}); // key -> {t, hide, u}
+const saveMine = ()=>{ store.set("mine", MINE); store.set("edits", EDITS); };
 function dayEvents(day){
+  const base = day.ev.map(e=>{ const k=day.id+"|"+e.h, ed=EDITS[k]||{};
+    if(ed.hide) return null;
+    const t = ed.t!=null ? ed.t : e.t;
+    return Object.assign({}, e, {t, key:k, orig:e.t, moved: ed.t!=null && ed.t!==e.t}); }).filter(Boolean);
+  const mine = MINE.filter(x=>!x.del && x.date===day.id).map(x=>({t:x.time, h:escH(x.icon+" "+x.title),
+    d:escH([x.place,x.note].filter(Boolean).join(" · ")), q:x.place?x.place+" Warszawa":"", mine:x.id}));
   const sh = SHARED.filter(x=>x.date===day.id).map(x=>({t:x.time, h:escH(x.icon+" "+x.title),
-    d:escH([x.place,x.note].filter(Boolean).join(" · "))+(x.by?` <span class="small">(${escH(x.by)} הוסיף/ה)</span>`:""), q:x.place?x.place+" Warszawa":"", fixed:1, shared:1}));
-  const all=[...day.ev, ...sh];
+    d:escH([x.place,x.note].filter(Boolean).join(" · ")), q:x.place?x.place+" Warszawa":"", fixed:1, shared:1}));
+  const all=[...base, ...mine, ...sh];
   return all.map((e,i)=>[e,i]).sort((a,b)=>((a[0].t||"99")+String(a[1]).padStart(3,"0")).localeCompare((b[0].t||"99")+String(b[1]).padStart(3,"0"))).map(x=>x[0]);
 }
 
 /* ---------- Plan ---------- */
+let curDay=null, shownEvs=[];
 function showDay(id){
-  const day = DAYS.find(d=>d.id===id) || DAYS[0];
+  const day = DAYS.find(d=>d.id===id) || DAYS[0]; curDay=day.id;
   $$("#dayTabs button").forEach(b=>b.classList.toggle("on", b.dataset.id===day.id));
   $("#dayHead").innerHTML = `<h2 style="margin-top:6px">${day.title}</h2><p class="muted" style="margin:0 4px 12px">${day.note}</p>`;
-  $("#dayBody").innerHTML = dayEvents(day).map(e=>`
-    <div class="ev card ${e.fixed?"fixed":""}">
-      ${e.t?`<div class="time">${e.t}${e.shared?' <span class="tag green">🔗 הזמנה משותפת</span>':e.fixed?' <span class="tag red">הוזמן / קבוע</span>':""}</div>`:(e.shared?'<span class="tag green">🔗 הזמנה משותפת</span>':"")}
+  shownEvs = dayEvents(day);
+  $("#dayBody").innerHTML = shownEvs.map((e,i)=>{
+    const tag = e.mine?' <span class="tag green">✍️ הוספתם</span>' : e.shared?' <span class="tag green">🔗 הזמנה משותפת</span>'
+      : e.moved?' <span class="tag">🕒 שעה עודכנה</span>' : e.fixed?' <span class="tag red">הוזמן / קבוע</span>':"";
+    return `<div class="ev card ${e.fixed||e.mine?"fixed":""}">
+      ${e.shared?"":`<button class="evedit" data-i="${i}" aria-label="עריכה">✏️</button>`}
+      ${e.t?`<div class="time">${e.t}${tag}</div>`:tag}
       <h3>${e.h}</h3>
       ${e.d?`<div class="muted">${e.d}</div>`:""}
       ${e.q?`<a class="btn light" href="${MAP(e.q)}" target="_blank" rel="noopener">📍 נווט</a>`:""}
-    </div>`).join("");
+    </div>`}).join("");
+  $$("#dayBody .evedit").forEach(b=>b.onclick=()=>openEv(shownEvs[+b.dataset.i]));
+  const hidden = day.ev.filter(e=>(EDITS[day.id+"|"+e.h]||{}).hide);
+  $("#dayHidden").innerHTML = hidden.length ? `<p class="muted small" style="margin:0 4px 8px">הסרתם מהיום הזה ${hidden.length===1?"פריט אחד":hidden.length+" פריטים"}. <button class="btn light" id="unhide">↩️ להחזיר</button></p>` : "";
+  if(hidden.length) $("#unhide").onclick=()=>{ const u=Date.now(); hidden.forEach(e=>{ const k=day.id+"|"+e.h; EDITS[k]=Object.assign({},EDITS[k],{hide:false,u}); }); saveMine(); refreshPlan(); };
 }
+function refreshPlan(){ showDay(curDay); renderHome(); }
+
+const dlg=$("#evDlg"); let editing=null;
+$("#fDate").innerHTML = DAYS.map(d=>`<option value="${d.id}">${d.tab}</option>`).join("");
+function openEv(e){
+  editing=e||null;
+  dlg.classList.toggle("new", !e); dlg.classList.toggle("builtin", !!(e && e.key));
+  const m = e && e.mine ? MINE.find(x=>x.id===e.mine) : null;
+  $("#evDlgTitle").textContent = !e ? "הוספה ללו״ז" : e.key ? "שינוי שעה או מחיקה" : "עריכה";
+  $("#evOrig").innerHTML = e && e.key ? e.h + (e.orig?` · במקור ב-${e.orig}`:"") : "";
+  $("#fDate").value = m ? m.date : curDay; $("#fTime").value = e ? (e.t||"") : "";
+  $("#fIcon").value = m ? m.icon : "📌"; $("#fTitle").value = m ? m.title : "";
+  $("#fPlace").value = m ? m.place||"" : ""; $("#fNote").value = m ? m.note||"" : "";
+  $("#fTitle").required = !(e && e.key);
+  dlg.showModal();
+}
+$("#addEv").onclick=()=>openEv(null);
+dlg.addEventListener("close", ()=>{
+  const act=dlg.returnValue, e=editing, u=Date.now(); dlg.returnValue="";
+  if(!act || act==="cancel") return;
+  const time=$("#fTime").value;
+  if(e && e.key){
+    const ed=Object.assign({}, EDITS[e.key]);
+    if(act==="del") ed.hide=true;
+    else if(act==="reset"){ ed.t=null; ed.hide=false; }
+    else if(act==="save") ed.t = time || null;
+    ed.u=u; EDITS[e.key]=ed;
+  } else if(e && e.mine){
+    const m=MINE.find(x=>x.id===e.mine); if(!m) return;
+    if(act==="del") Object.assign(m,{del:true,u});
+    else if(act==="save") Object.assign(m,{date:$("#fDate").value,time,icon:$("#fIcon").value,title:$("#fTitle").value.trim().slice(0,80),place:$("#fPlace").value.trim().slice(0,80),note:$("#fNote").value.trim().slice(0,200),u});
+  } else if(act==="save"){
+    const title=$("#fTitle").value.trim(); if(!title) return;
+    MINE.push({id:u.toString(36)+Math.random().toString(36).slice(2,6), date:$("#fDate").value, time, icon:$("#fIcon").value,
+      title:title.slice(0,80), place:$("#fPlace").value.trim().slice(0,80), note:$("#fNote").value.trim().slice(0,200), u});
+  }
+  saveMine();
+  if(e && e.mine && act==="save") curDay=$("#fDate").value;
+  else if(!e) curDay=$("#fDate").value;
+  refreshPlan();
+});
+
+/* send / receive changes by link */
+const b64e = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d = str => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g,"+").replace(/_/g,"/")), c=>c.charCodeAt(0)));
+$("#syncSend").onclick=async()=>{
+  if(!MINE.length && !Object.keys(EDITS).length){ alert("עדיין אין שינויים בלו״ז לשלוח."); return; }
+  const url = location.origin+location.pathname+"#sync="+b64e(JSON.stringify({v:1,m:MINE,e:EDITS}));
+  const text = "עדכנתי את הלו״ז של ורשה 🎄 לחצו על הקישור כדי לקבל את השינויים:\n"+url;
+  if(navigator.share){ try{ await navigator.share({text}); return; }catch(err){ if(err && err.name==="AbortError") return; } }
+  location.href = "https://wa.me/?text="+encodeURIComponent(text);
+};
+function importSync(){
+  const m = location.hash.match(/^#sync=([A-Za-z0-9_-]+)$/); if(!m) return;
+  history.replaceState(null, "", location.pathname);
+  let data; try{ data=JSON.parse(b64d(m[1])); }catch(err){ alert("הקישור לא תקין."); return; }
+  if(!data || !Array.isArray(data.m) || typeof data.e!=="object") { alert("הקישור לא תקין."); return; }
+  if(!confirm("לקבל את השינויים בלו״ז מהטלפון השני?")) return;
+  const okDay = d => DAYS.some(x=>x.id===d), okT = t => !t || /^\d\d:\d\d$/.test(t), str=(v,n)=>String(v??"").slice(0,n);
+  let n=0;
+  data.m.slice(0,200).forEach(x=>{
+    if(!x || typeof x.id!=="string" || !okDay(x.date) || !okT(x.time)) return;
+    const it={id:str(x.id,20), date:x.date, time:x.time||"", icon:str(x.icon,4), title:str(x.title,80), place:str(x.place,80), note:str(x.note,200), u:+x.u||0, del:!!x.del};
+    const cur=MINE.find(y=>y.id===it.id);
+    if(!cur){ MINE.push(it); n++; } else if(it.u>(cur.u||0)){ Object.assign(cur,it); n++; }
+  });
+  Object.entries(data.e).slice(0,300).forEach(([k,v])=>{
+    if(!v || typeof k!=="string" || k.length>400 || !okT(v.t)) return;
+    const it={t:v.t||null, hide:!!v.hide, u:+v.u||0};
+    if(!EDITS[k] || it.u>(EDITS[k].u||0)){ EDITS[k]=it; n++; }
+  });
+  saveMine(); go("plan"); refreshPlan();
+  alert(n ? "הלו״ז עודכן ✔" : "אין שינויים חדשים, הלו״ז כבר מעודכן.");
+}
+window.addEventListener("hashchange", importSync);
 $("#dayTabs").innerHTML = DAYS.map(d=>`<button data-id="${d.id}">${d.tab}</button>`).join("");
 $$("#dayTabs button").forEach(b=>b.onclick=()=>showDay(b.dataset.id));
 showDay(DAYS.find(d=>d.id===localDate(new Date()))?.id || DAYS[0].id);
+setTimeout(importSync, 300);
 
 /* ---------- Places ---------- */
 let cat="all";
